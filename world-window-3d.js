@@ -90,6 +90,14 @@ function initGalaxyEngine() {
 
   let bounds = getBounds();
   const PR = Math.min(window.devicePixelRatio || 1, 2);
+  // Local-only portfolio cover mode: /?view=world&worldCover=1
+  const COVER = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+    && new URLSearchParams(window.location.search).get('worldCover') === '1';
+  if (COVER) document.body.classList.add('world-cover-mode');
+  // Camera mode (online, toggled with C or the HUD button): WASD fly-around for screenshots.
+  // Cover mode is always in camera mode.
+  let camMode = false;
+  const freeCam = () => COVER || camMode;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(PR);
   renderer.setSize(bounds.width, bounds.height);
@@ -807,7 +815,8 @@ function initGalaxyEngine() {
   }
 
   function mapWorldDataToModels(data) {
-    const langEn = window.currentLanguage === 'en';
+    // cover shots always use English as the primary name (Chinese stays as the small subline)
+    const langEn = COVER || window.currentLanguage === 'en';
     const rawPoints = data?.context?.points || [];
     const rawLights = data?.lights || [];
 
@@ -902,7 +911,8 @@ function initGalaxyEngine() {
           const lPos = tilted(rLight, ang, tilt);
           return lPos.distanceTo(aPos) <= rLight * 0.85 && segMinDist(aPos, lPos) >= aR * 0.92;
         };
-        const off = OFFSETS.find(ok)
+        const preferred = Number.isFinite(light.angleOffset) ? [light.angleOffset] : [];
+        const off = [...preferred, ...OFFSETS].find(ok)
           ?? OFFSETS.find(o => !usedLightAngles.some(u => angDiff(anchorObj.angle + o, u) < 0.5))
           ?? OFFSETS[i % OFFSETS.length];
         angle = anchorObj.angle + off;
@@ -1151,6 +1161,29 @@ function initGalaxyEngine() {
     camera.lookAt(target);
   }
 
+  // held keys for camera mode (WASD / arrows move, R/F rise/sink, Q/E turn, Z/X zoom, Shift = fast)
+  const keysDown = new Set();
+  const flyFwd = new THREE.Vector3(), flyRight = new THREE.Vector3();
+  function flyCamera(dt) {
+    if (!keysDown.size) return;
+    const has = k => keysDown.has(k);
+    const fast = has('shift') ? 2.6 : 1;
+    const step = goal.dist * 0.55 * fast * dt;
+    flyFwd.set(-Math.sin(goal.az), 0, -Math.cos(goal.az));
+    flyRight.set(Math.cos(goal.az), 0, -Math.sin(goal.az));
+    const f = (has('w') || has('arrowup') ? 1 : 0) - (has('s') || has('arrowdown') ? 1 : 0);
+    const r = (has('d') || has('arrowright') ? 1 : 0) - (has('a') || has('arrowleft') ? 1 : 0);
+    const u = (has('r') ? 1 : 0) - (has('f') ? 1 : 0);
+    goal.target.addScaledVector(flyFwd, f * step).addScaledVector(flyRight, r * step);
+    goal.target.y = THREE.MathUtils.clamp(goal.target.y + u * step, -120, 120);
+    const LIM = 420;
+    goal.target.x = THREE.MathUtils.clamp(goal.target.x, -LIM, LIM);
+    goal.target.z = THREE.MathUtils.clamp(goal.target.z, -LIM, LIM);
+    goal.az += ((has('e') ? 1 : 0) - (has('q') ? 1 : 0)) * 1.1 * fast * dt;
+    const z = (has('x') ? 1 : 0) - (has('z') ? 1 : 0);
+    if (z) goal.dist = THREE.MathUtils.clamp(goal.dist * Math.exp(z * 0.9 * fast * dt), 30, 480);
+  }
+
   canvas.addEventListener('pointerdown', e => {
     if (!introDone) { skipIntro(); return; }
     downAt = { x: e.clientX, y: e.clientY, az: goal.az, el: goal.el };
@@ -1168,7 +1201,7 @@ function initGalaxyEngine() {
       if (!dragging && Math.hypot(dx, dy) > 5) { dragging = true; canvas.classList.add('dragging'); }
       if (dragging) {
         goal.az = downAt.az - dx * 0.0045;
-        goal.el = THREE.MathUtils.clamp(downAt.el + dy * 0.003, 0.06, 1.25);
+        goal.el = THREE.MathUtils.clamp(downAt.el + dy * 0.003, freeCam() ? 0.0 : 0.06, freeCam() ? 1.5 : 1.25);
       }
     }
   });
@@ -1190,7 +1223,7 @@ function initGalaxyEngine() {
   canvas.addEventListener('wheel', e => {
     e.preventDefault();
     if (!introDone) return;
-    goal.dist = THREE.MathUtils.clamp(goal.dist * (1 + e.deltaY * 0.0011), 85, 320);
+    goal.dist = THREE.MathUtils.clamp(goal.dist * (1 + e.deltaY * 0.0011), freeCam() ? 30 : 85, freeCam() ? 480 : 320);
   }, { passive: false });
 
   document.getElementById('worldLetterExpandBtn')?.addEventListener('click', () => {
@@ -1291,7 +1324,7 @@ function initGalaxyEngine() {
 
       document.getElementById('worldLetterKicker').textContent = `YOUR STAR · ORBIT ${d.orbit + 1} · ${st}`;
       document.getElementById('worldLetterName').textContent = d.name;
-      document.getElementById('worldLetterVerification').textContent = `${d.age} · ${stZh}`;
+      document.getElementById('worldLetterVerification').textContent = COVER ? `${d.age} · ${st}` : `${d.age} · ${stZh}`;
       document.getElementById('worldLetterDescription').textContent = d.core;
       document.getElementById('worldLetterRelation').textContent = linked.length
         ? linked.map(l => l.why).join('\n')
@@ -1390,10 +1423,11 @@ function initGalaxyEngine() {
   const INTRO_END = 10.5;
   // Set to true to skip the opening sequence (veil, camera dive, sun ignition).
   const SKIP_OPENING = false;
-  const clockStart = () => performance.now() - (SKIP_OPENING ? INTRO_END * 1000 : 0);
+  const skipOpening = SKIP_OPENING || COVER;
+  const clockStart = () => performance.now() - (skipOpening ? INTRO_END * 1000 : 0);
   let startTime = clockStart();
-  const flags = { veil: SKIP_OPENING, hud: false, nudge: false, sunWave: SKIP_OPENING };
-  if (SKIP_OPENING) {
+  const flags = { veil: skipOpening, hud: false, nudge: false, sunWave: skipOpening };
+  if (skipOpening) {
     veil?.remove();
     skipHint?.remove();
   }
@@ -1503,6 +1537,7 @@ function initGalaxyEngine() {
   }
 
   function updateLabels() {
+    const sunS = toScreen(sunWorld);
     for (const it of items) {
       if (!it.label) continue;
       const s = toScreen(it.world);
@@ -1514,19 +1549,36 @@ function initGalaxyEngine() {
         : (it.appear > 0.6);
       const wanted = s.visible && ((it.labelPinned && arcReady) || isHot || related);
       const clear = sunClearance(it.world);
-      const depthFloor = (isHot || related) ? 0.75 : it.kind === 'idea' ? 0.55 : 0;
+      const depthFloor = (isHot || related) ? 0.75 : it.kind === 'idea' ? 0.55 : (COVER ? 0.6 : 0);
       const depth = Math.max(depthFloor, nearSide(it.world));
       const alpha = wanted ? clear * depth : 0;
       it.label.classList.toggle('show', alpha > 0.02);
       it.label.style.opacity = alpha > 0.02 ? alpha.toFixed(3) : '0';
       it.label.classList.toggle('focus', isHot || related);
+      it.label.classList.toggle('selected', selected === it);
       if (!s.visible) continue;
       const pr = pixelRadius(it) * (1 + it.hover * 0.35);
-      if (it.kind === 'light') {
-        it.label.style.transform = `translate(${s.x - pr - 10}px, ${s.y - pr - 4}px) translate(-100%, -100%)`;
-      } else {
-        it.label.style.transform = `translate(${s.x}px, ${s.y - pr - 8}px) translate(-50%, -100%)`;
+      // place the label radially outward from the sun (screen space), so names fan out
+      // around the system instead of all sitting at the same fixed corner
+      let dx = s.x - sunS.x, dy = s.y - sunS.y;
+      const len = Math.hypot(dx, dy);
+      const lift = it.kind === 'light' ? 0.55 : 0.9; // bias upward, more for stars
+      dx = len > 1 ? dx / len : 0; dy = len > 1 ? dy / len : -1;
+      const near = smooth(30, 140, len); // close to the sun: just sit above
+      dx *= near; dy = dy * near - lift * (1 - near * 0.55);
+      const n = Math.hypot(dx, dy) || 1;
+      dx /= n; dy /= n;
+      const prev = it.labelDir || (it.labelDir = { x: dx, y: dy });
+      prev.x += (dx - prev.x) * 0.12; prev.y += (dy - prev.y) * 0.12;
+      const gap = pr + (it.kind === 'light' ? 12 : 8);
+      const ax = s.x + prev.x * gap, ay = s.y + prev.y * gap;
+      const align = prev.x > 0.35 ? 'al-left' : prev.x < -0.35 ? 'al-right' : 'al-center';
+      if (it.labelAlign !== align) {
+        it.label.classList.remove('al-left', 'al-right', 'al-center');
+        it.label.classList.add(align);
+        it.labelAlign = align;
       }
+      it.label.style.transform = `translate(${ax}px, ${ay}px) translate(${(-50 + prev.x * 50).toFixed(1)}%, ${(-50 + prev.y * 50).toFixed(1)}%)`;
     }
     if (hovered && tooltip?.classList.contains('show')) {
       const x = Math.min(mouse.px + 22, bounds.width - 300);
@@ -1573,7 +1625,7 @@ function initGalaxyEngine() {
       s.material.rotation = time * 0.05 + s.userData.phase;
     });
 
-    const next = pick();
+    const next = COVER ? null : pick();
     if (next !== hovered) {
       hovered = next;
       canvas.classList.toggle('pointing', !!hovered);
@@ -1619,13 +1671,14 @@ function initGalaxyEngine() {
     updateCollisions(dt);
 
     if (introDone) {
+      if (freeCam()) flyCamera(dt);
       const k = 1 - Math.exp(-dt * 3.2);
       rig.az += (goal.az - rig.az) * k;
       rig.el += (goal.el - rig.el) * k;
       rig.dist += (goal.dist - rig.dist) * k;
       rig.target.lerp(goal.target, k);
     }
-    const par = introDone && !dragging ? 1 : 0;
+    const par = introDone && !dragging && !freeCam() ? 1 : 0;
     mouse.sx = lerp(mouse.sx || 0, mouse.x * par, 1 - Math.exp(-dt * 2));
     mouse.sy = lerp(mouse.sy || 0, mouse.y * par, 1 - Math.exp(-dt * 2));
     applyCamera(rig.az + mouse.sx * 0.05, rig.el + mouse.sy * 0.025, rig.dist, rig.target);
@@ -1720,6 +1773,270 @@ function initGalaxyEngine() {
     letter?.classList.add('expanded');
     collisions.push({ it, t: 0 });
     toast(window.currentLanguage === 'en' ? 'A collision is on its way — watch the arc.' : '一次思想碰撞正在沿弧线抵达…');
+  }
+
+  /* ------------------------------------------------------------------------
+     14. Camera mode (online, C / HUD button) + Cover mode (local only):
+         WASD fly camera, presets, high-res PNG export
+     ------------------------------------------------------------------------ */
+  {
+    const EXPORT_WIDTH = 3840;
+    const tmpRight = new THREE.Vector3();
+    const presets = {
+      // 1 · the in-app default framing
+      1: () => ({ az: DEFAULT.az, el: DEFAULT.el, dist: DEFAULT.dist, target: DEFAULT.target.clone() }),
+      // 2 · film title card: sun centred, orbits flattened into wide ellipses
+      2: () => ({ az: 0.3, el: 0.12, dist: 190, target: new THREE.Vector3(0, -1, 0) }),
+      // 3 · poster: closer, three-quarter view, sun pushed to the right third
+      3: () => {
+        const az = -0.55;
+        tmpRight.set(Math.cos(az), 0, -Math.sin(az));
+        return { az, el: 0.36, dist: 136, target: tmpRight.clone().multiplyScalar(-26).add(new THREE.Vector3(0, -2, 0)) };
+      },
+      // 4 · high overhead: the whole map, almost top-down
+      4: () => ({ az: 0.2, el: 1.18, dist: 200, target: new THREE.Vector3(0, 0, 4) })
+    };
+
+    const hint = document.createElement('div');
+    hint.className = 'world-cover-hint mono';
+    function renderHint() {
+      const en = !COVER && window.currentLanguage === 'en';
+      const lines = COVER ? [
+        'COVER MODE',
+        'WASD 移动 · R/F 升降 · Q/E 转向 · Z/X 或滚轮缩放 · Shift 加速 · 拖拽旋转',
+        '1–4 机位 · L 标签 · C 隐藏中文 · O 浮窗 · V 暗角 · T 重播灯塔 · P 导出 4K PNG · H 隐藏提示'
+      ] : en ? [
+        'CAMERA MODE',
+        'WASD move · R/F rise/sink · Q/E turn · Z/X or wheel zoom · Shift fast · drag to orbit',
+        '1–4 framings · L labels · O hide UI · P export 4K PNG · H hide hints · Esc / C exit'
+      ] : [
+        'CAMERA MODE · 摄像机模式',
+        'WASD 移动 · R/F 升降 · Q/E 转向 · Z/X 或滚轮缩放 · Shift 加速 · 拖拽旋转',
+        '1–4 机位 · L 标签 · O 隐藏界面 · P 导出 4K PNG · H 隐藏提示 · Esc / C 退出'
+      ];
+      hint.innerHTML = lines.map(line => `<div>${line}</div>`).join('');
+    }
+    renderHint();
+    document.body.appendChild(hint);
+
+    // HUD button to enter / leave camera mode (online)
+    const camBtn = document.createElement('button');
+    camBtn.type = 'button';
+    camBtn.className = 'world-cam-btn mono';
+    camBtn.innerHTML = '<i></i><span>CAMERA</span><b>C</b>';
+    camBtn.addEventListener('click', e => { e.stopPropagation(); setCamMode(!camMode); camBtn.blur(); });
+    if (!COVER) frameEl.appendChild(camBtn);
+
+    function setCamMode(on) {
+      if (COVER || !introDone) return;
+      camMode = on;
+      keysDown.clear();
+      document.body.classList.toggle('world-cam-mode', on);
+      camBtn.classList.toggle('on', on);
+      if (on) {
+        renderHint();
+        hint.classList.remove('cover-hidden');
+        tooltip?.classList.remove('show');
+      } else {
+        document.body.classList.remove('world-cam-clean');
+        labelsEl?.classList.remove('cover-hidden');
+        if (!selected) {
+          goal.az = DEFAULT.az; goal.el = DEFAULT.el; goal.dist = DEFAULT.dist; goal.target.copy(DEFAULT.target);
+        } else {
+          goal.el = THREE.MathUtils.clamp(goal.el, 0.06, 1.25);
+          goal.dist = THREE.MathUtils.clamp(goal.dist, 85, 320);
+          focusOn(selected);
+        }
+      }
+    }
+
+    const vignetteEl = frameEl.querySelector('.world-vignette');
+
+    function applyPreset(key) {
+      const p = presets[key]?.();
+      if (!p) return;
+      goal.az = p.az; goal.el = p.el; goal.dist = p.dist; goal.target.copy(p.target);
+    }
+
+    function replayLights() {
+      if (!currentWorldData) return;
+      seenIds.clear();
+      rebuildDynamicScene(currentWorldData);
+    }
+
+    function setRenderRatio(ratio) {
+      renderer.setPixelRatio(ratio);
+      composer.setPixelRatio(ratio);
+      renderer.setSize(bounds.width, bounds.height, false);
+      composer.setSize(bounds.width, bounds.height);
+      [sky, dust, embers].forEach(layer => { if (layer?.mat?.uniforms?.uPR) layer.mat.uniforms.uPR.value = ratio; });
+    }
+
+    // Re-draw the visible DOM labels into a 2D canvas, using their real layout.
+    function drawLabels(ctx, scale) {
+      const frameRect = frameEl.getBoundingClientRect();
+      labelsEl?.querySelectorAll('.label.show').forEach(label => {
+        const alpha = Number(label.style.opacity || getComputedStyle(label).opacity) || 0;
+        if (alpha <= 0.02) return;
+        label.querySelectorAll('span').forEach(span => {
+          const cs = getComputedStyle(span);
+          const raw = span.textContent.trim();
+          if (!raw) return;
+          const text = cs.textTransform === 'uppercase' ? raw.toUpperCase()
+            : cs.textTransform === 'lowercase' ? raw.toLowerCase() : raw;
+          const range = document.createRange();
+          range.selectNodeContents(span);
+          const rects = Array.from(range.getClientRects());
+          if (!rects.length) return;
+          ctx.save();
+          ctx.globalAlpha = alpha * (Number(cs.opacity) || 1);
+          ctx.fillStyle = cs.color;
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * scale}px ${cs.fontFamily}`;
+          if ('letterSpacing' in ctx) ctx.letterSpacing = `${(parseFloat(cs.letterSpacing) || 0) * scale}px`;
+          ctx.textBaseline = 'middle';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+          ctx.shadowBlur = 6 * scale;
+          // one rect per wrapped line: split the text proportionally by line width
+          let remaining = text;
+          rects.forEach((rect, index) => {
+            let lineText = remaining;
+            if (index < rects.length - 1) {
+              let n = 1;
+              while (n < remaining.length && ctx.measureText(remaining.slice(0, n + 1)).width <= rect.width * scale + 1) n++;
+              lineText = remaining.slice(0, n);
+            }
+            remaining = remaining.slice(lineText.length).trimStart();
+            ctx.fillText(lineText, (rect.left - frameRect.left) * scale, (rect.top - frameRect.top + rect.height / 2) * scale);
+          });
+          ctx.restore();
+        });
+      });
+    }
+
+    function download(canvasEl, name) {
+      return new Promise(resolve => {
+        canvasEl.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          resolve();
+        }, 'image/png');
+      });
+    }
+
+    async function exportCover() {
+      hint.classList.add('busy');
+      const ratio = EXPORT_WIDTH / bounds.width;
+      const prevHovered = hovered;
+      hovered = null;
+      setRenderRatio(ratio);
+      composer.render();
+      const w = canvas.width, h = canvas.height;
+      const make = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+      const clean = make();
+      clean.getContext('2d').drawImage(canvas, 0, 0);
+      setRenderRatio(PR);
+      resize();
+      hovered = prevHovered;
+
+      const scale = w / bounds.width;
+      const withLabels = make();
+      const wctx = withLabels.getContext('2d');
+      wctx.drawImage(clean, 0, 0);
+      drawLabels(wctx, scale);
+      const labelsOnly = make();
+      drawLabels(labelsOnly.getContext('2d'), scale);
+
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      await download(clean, `drawer-cover-${stamp}-clean.png`);
+      await download(withLabels, `drawer-cover-${stamp}-labels.png`);
+      await download(labelsOnly, `drawer-cover-${stamp}-labels-only.png`);
+      hint.classList.remove('busy');
+      toast(`✦ 已导出 ${w}×${h}（3 张 PNG）`);
+    }
+
+    // floating panels: cover → O shows the Today nudge + letter card; camera mode → O hides all UI
+    function togglePanels(force) {
+      if (COVER) {
+        const on = document.body.classList.toggle('world-cover-panels', force);
+        if (on) nudge?.classList.add('on');
+      } else {
+        document.body.classList.toggle('world-cam-clean', force);
+      }
+    }
+
+    const FLY_KEYS = new Set(['w', 'a', 's', 'd', 'r', 'f', 'q', 'e', 'z', 'x', 'shift',
+      'arrowup', 'arrowdown', 'arrowleft', 'arrowright']);
+    const isTyping = el => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement
+      || el instanceof HTMLSelectElement || el?.isContentEditable;
+
+    window.addEventListener('keydown', e => {
+      if (!running || isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (!COVER && (k === 'c' || (k === 'escape' && camMode))) {
+        if (k === 'escape' || introDone) { setCamMode(k === 'escape' ? false : !camMode); e.preventDefault(); }
+        return;
+      }
+      if (!freeCam()) return;
+      if (FLY_KEYS.has(k)) { keysDown.add(k); e.preventDefault(); return; }
+      if (presets[k]) applyPreset(k);
+      else if (k === '=' || k === '+') goal.dist = Math.max(30, goal.dist * 0.92);
+      else if (k === '-') goal.dist = Math.min(480, goal.dist * 1.08);
+      else if (k === 'l') labelsEl?.classList.toggle('cover-hidden');
+      else if (k === 'c' && COVER) labelsEl?.classList.toggle('cover-no-zh');
+      else if (k === 'v' && COVER) vignetteEl?.classList.toggle('cover-hidden');
+      else if (k === 't' && COVER) replayLights();
+      else if (k === 'h') hint.classList.toggle('cover-hidden');
+      else if (k === 'o') togglePanels();
+      else if (k === 'p') exportCover();
+      else return;
+      e.preventDefault();
+    });
+    window.addEventListener('keyup', e => {
+      keysDown.delete(e.key.toLowerCase());
+      if (e.key === 'Shift') keysDown.delete('shift');
+    });
+    window.addEventListener('blur', () => keysDown.clear());
+
+    // select a star / light like a real click: &coverSelect=cover-nocturne (or cover-idea-3)
+    function select(id) {
+      const it = itemById[String(id)];
+      if (!it) return;
+      if (it.kind === 'light' && window.DrawerWorldWindow?.selectLight) window.DrawerWorldWindow.selectLight(it.data.id);
+      else openItemLetter(it);
+    }
+
+    if (COVER) {
+      const coverQuery = new URLSearchParams(window.location.search);
+      // optional starting framing: &coverPreset=2 (applied once the opening has settled)
+      const initialPreset = coverQuery.get('coverPreset');
+      if (presets[initialPreset]) setTimeout(() => applyPreset(initialPreset), 400);
+      // English-only panel chrome for cover shots
+      const expandBtn = document.getElementById('worldLetterExpandBtn');
+      if (expandBtn) {
+        expandBtn.querySelector('.more') && (expandBtn.querySelector('.more').textContent = 'More');
+        expandBtn.querySelector('.less') && (expandBtn.querySelector('.less').textContent = 'Less');
+      }
+      const openIdeaBtn = document.querySelector('#worldOpenIdeaBtn span');
+      if (openIdeaBtn) openIdeaBtn.textContent = 'Open in Drawer';
+      if (coverQuery.get('coverPanels') === '1') togglePanels(true);
+      if (coverQuery.get('coverNoZh') === '1') labelsEl?.classList.add('cover-no-zh');
+      const initialSelect = coverQuery.get('coverSelect');
+      if (initialSelect) {
+        let tries = 0;
+        const trySelect = () => {
+          if (itemById[initialSelect] && introDone) select(initialSelect);
+          else if (++tries < 60) setTimeout(trySelect, 500);
+        };
+        setTimeout(trySelect, 1200);
+      }
+      window.DrawerCoverMode = { applyPreset, exportCover, replayLights, select, togglePanels };
+    }
+    window.DrawerCameraMode = { toggle: () => setCamMode(!camMode), set: setCamMode, applyPreset, exportCover, select };
   }
 
   applyCamera(rig.az, rig.el, rig.dist, rig.target);

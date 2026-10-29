@@ -1444,6 +1444,7 @@ let inspectedUniverseIdeaId = null;
 let activeUniverseLinks = [];
 
 function shouldOfferConceptUniverse() {
+  if (new URLSearchParams(window.location.search).get('worldCover') === '1' || new URLSearchParams(window.location.search).get('worldMock') === '1') return false;
   const hasRealUniverseIdea = ideas.some(idea => idea.card?.core);
   if (hasRealUniverseIdea) return false;
   const forced = new URLSearchParams(window.location.search).get('concept') === '1';

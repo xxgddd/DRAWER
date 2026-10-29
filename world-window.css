@@ -126,7 +126,7 @@
   will-change: transform, opacity;
 }
 .world-window .label.idea {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   color: #ffa86b;
   text-shadow: 0 0 2px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8), 0 0 16px rgba(240, 138, 75, 0.55);
@@ -1011,3 +1011,135 @@
   opacity: 0;
   pointer-events: none;
 }
+
+/* ---------------- Cover mode (local only: ?view=world&worldCover=1) ---------------- */
+body.world-cover-mode #worldWindowView .world-window-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+}
+body.world-cover-mode #worldWindowHud,
+body.world-cover-mode #worldConceptGuide,
+body.world-cover-mode #worldWindowCoordinate,
+body.world-cover-mode #worldWindowLoading,
+body.world-cover-mode #worldWindowEmpty,
+body.world-cover-mode #worldWindowTooltip,
+body.world-cover-mode #worldLetterCard,
+body.world-cover-mode #worldDailyNudge,
+body.world-cover-mode #worldVeil,
+body.world-cover-mode #worldSkipHint {
+  display: none !important;
+}
+body.world-cover-mode .cover-hidden,
+body.world-cam-mode .cover-hidden { visibility: hidden !important; }
+body:not(.world-cover-mode):not(.world-cam-mode) .world-cover-hint { display: none; }
+.world-cover-hint {
+  position: fixed;
+  left: 18px;
+  bottom: 16px;
+  z-index: 9100;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--world-mono, ui-monospace, monospace);
+  font-size: 11px;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.world-cover-hint div:first-child { color: #f0a560; letter-spacing: 0.18em; }
+.world-cover-hint.busy { opacity: 0.35; }/* cover: C hides the Chinese sublines (idea .sub holds the Chinese name in English mode, lights use .sub.alt) */
+#worldWindowLabels.cover-no-zh .label.idea .sub,
+#worldWindowLabels.cover-no-zh .label.light .sub.alt { display: none !important; }
+
+/* cover: slightly larger labels, and the selected star's name blown up */
+body.world-cover-mode .world-window .label.idea { font-size: 19px; }
+body.world-cover-mode .world-window .label.light { font-size: 26px; }
+body.world-cover-mode .world-window .label .name { transition: font-size 0.6s var(--world-ease); }
+body.world-cover-mode .world-window .label.selected .name { font-size: 1.9em; max-width: 9em; }
+body.world-cover-mode .world-window .label.selected { filter: brightness(1.5); z-index: 2; }
+/* cover: O / &coverPanels=1 brings back the floating panels */
+body.world-cover-mode.world-cover-panels #worldLetterCard { display: block !important; }
+body.world-cover-mode.world-cover-panels #worldDailyNudge { display: block !important; }
+body.world-cover-mode.world-cover-panels #worldDailyNudge.on,
+body.world-cover-mode.world-cover-panels #worldDailyNudge.yielding { opacity: 1; transform: none; }
+
+/* labels fan out radially from the sun: alignment follows which side the label sits on */
+.world-window .label.al-left,
+.world-window .label.al-left .sub { text-align: left; }
+.world-window .label.al-right,
+.world-window .label.al-right .sub { text-align: right; }
+.world-window .label.al-center,
+.world-window .label.al-center .sub { text-align: center; }
+.world-window .label.al-left .name,
+.world-window .label.al-left .sub.alt { margin-left: 0; margin-right: auto; }
+.world-window .label.al-right .name,
+.world-window .label.al-right .sub.alt { margin-left: auto; margin-right: 0; }
+.world-window .label.al-center .name,
+.world-window .label.al-center .sub,
+.world-window .label.al-center .sub.alt { margin-left: auto; margin-right: auto; }
+
+/* the selected star / light: its name grows so it reads as the focus */
+.world-window .label .name { transition: font-size 0.6s var(--world-ease); }
+.world-window .label.selected .name { font-size: 1.5em; max-width: 10em; }
+.world-window .label.selected { filter: brightness(1.45); z-index: 2; }
+body.world-cover-mode .world-window .label.selected .name { font-size: 1.9em; max-width: 9em; }
+
+/* ---------------- Camera mode (online: C or the CAMERA button) ---------------- */
+.world-cam-btn {
+  position: absolute;
+  right: 30px;
+  bottom: 118px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 9px;
+  border: 1px solid rgba(239, 230, 216, 0.18);
+  border-radius: 999px;
+  background: rgba(14, 14, 18, 0.5);
+  backdrop-filter: blur(8px);
+  color: var(--world-tx2);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 1s var(--world-ease), border-color 0.25s, color 0.25s, background 0.25s;
+}
+.world-hud.on ~ .world-cam-btn,
+body.world-cam-mode .world-cam-btn { opacity: 1; }
+.world-cam-btn i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  box-shadow: inset 0 0 0 2px rgba(14, 14, 18, 0.9);
+  background: currentColor;
+}
+.world-cam-btn b {
+  font-weight: 400;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(239, 230, 216, 0.18);
+  letter-spacing: 0;
+  color: var(--world-tx3);
+}
+.world-cam-btn:hover { color: var(--world-tx); border-color: rgba(127, 220, 240, 0.5); }
+.world-cam-btn.on { color: #f0a560; border-color: rgba(240, 165, 96, 0.6); background: rgba(240, 138, 75, 0.1); }
+body.world-cam-mode .world-cover-hint {
+  left: 50%;
+  top: 46px;
+  bottom: auto;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+}
+/* O in camera mode: hide every panel for a clean frame */
+body.world-cam-mode.world-cam-clean #worldWindowHud,
+body.world-cam-mode.world-cam-clean #worldLetterCard,
+body.world-cam-mode.world-cam-clean #worldDailyNudge,
+body.world-cam-mode.world-cam-clean #worldWindowTooltip,
+body.world-cam-mode.world-cam-clean #worldWindowCoordinate,
+body.world-cam-mode.world-cam-clean .world-cam-btn { visibility: hidden !important; }

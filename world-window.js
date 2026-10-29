@@ -790,9 +790,130 @@
     };
   }
 
+  // Local-only mock sky for portfolio cover shots (?worldCover=1).
+  // Short names, ideas spread with the golden angle, and each lighthouse
+  // anchored to a different, well-separated star so the lights scatter.
+  function buildCoverMockData() {
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+    const GOLDEN = 2.39996;
+    // index order matters: orbit = index % 5, angle = index * golden angle
+    const ideaSeeds = [
+      ['夜行动物', 'Night Walkers', 2],
+      ['城市回声', 'City Echoes', 1],
+      ['雨的声音', 'Sound of Rain', 26],
+      ['失眠地图', 'Insomnia Map', 0],
+      ['旧物新生', 'Object Afterlife', 4],
+      ['被需要感', 'Being Needed', 7],
+      ['情绪食谱', 'Mood Recipes', 9],
+      ['慢信', 'Slow Letters', 3],
+      ['散步算法', 'Walking Algorithm', 31],
+      ['空白之处', 'The Blank Space', 12],
+      ['记忆标本', 'Memory Specimens', 22],
+      ['陌生人日记', 'Strangers’ Diary', 6]
+    ];
+    const points = ideaSeeds.map(([name, nameEn, idleDays], index) => {
+      const COVER_IDEA_CORES = [
+        'Follow the creatures and people who only come alive after midnight.',
+        'Record how each street answers back when you walk it at different hours.',
+        'Catalogue rain by sound: on tin, on leaves, on a closed umbrella.',
+        'Chart the hours I lie awake and the places my mind wanders to.',
+        'Give discarded objects a second life instead of a second-hand shelf.',
+        'Why does being needed feel so close to being loved?',
+        'Recipes matched to moods: what to cook when you feel restless or tender.',
+        'Letters that take weeks to arrive, written for the person you will be.',
+        'Let a set of simple rules decide where tonight’s walk goes.',
+        'Notes on the empty margins of a page, a room, a day.',
+        'Pin small memories like insects under glass, labelled and dated.',
+        'Pages left behind by strangers, read as one shared diary.'
+      ];
+      const angle = index * GOLDEN;
+      const x = Math.cos(angle);
+      const y = Math.sin(angle);
+      const idea = {
+        id: `cover-idea-${index}`,
+        name,
+        nameEn,
+        universeLabelEn: nameEn,
+        status: 'seed',
+        chatHistory: [{ role: 'user', content: name }],
+        card: { core: COVER_IDEA_CORES[index] },
+        nodes: [],
+        createdAt: now - (idleDays + 20) * day,
+        updatedAt: now - idleDays * day
+      };
+      return { id: idea.id, idea, x, y, rawX: x, rawY: y };
+    });
+    const light = (id, name, nameEn, type, role, anchorIndex, semanticDistance, description, descriptionEn, relation, relationEn, angleOffset) => ({
+      id: `cover-${id}`,
+      name,
+      nameEn,
+      type,
+      role,
+      description,
+      descriptionEn,
+      relation,
+      relationEn,
+      anchorId: points[anchorIndex].id,
+      nearestIdeaId: points[anchorIndex].id,
+      x: points[anchorIndex].x * (1 + semanticDistance),
+      y: points[anchorIndex].y * (1 + semanticDistance),
+      semanticDistance,
+      angleOffset
+    });
+    const lights = [
+      light('nocturne', '夜曲', 'Nocturne', 'work', 'border', 3, 0.72,
+        '为夜晚而写的抒情小品，肖邦让它成为一种独立的音乐体裁。',
+        'A lyrical piece written for the night, made into its own genre by Chopin.',
+        '它把「失眠地图」里那些醒着的时刻，变成一种可以被谱写的结构。',
+        'It turns the waking hours on your Insomnia Map into something that can be composed.'),
+      light('derive', '漂移', 'Dérive', 'concept', 'border', 1, 0.42,
+        '情境主义者提出的城市漫游方法：放下目的，让街道的氛围带路。',
+        'A Situationist way of wandering a city without purpose, letting its atmosphere lead.',
+        '它给「城市回声」一套走路的方法：不是去听城市，而是被城市带着走。',
+        'It gives City Echoes a method: not listening to the city, but letting it lead you.'),
+      light('wabisabi', '侘寂', 'Wabi-sabi', 'concept', 'far', 4, 1.15,
+        '在不完美、无常与残缺中发现美的日本美学。',
+        'A Japanese aesthetic that finds beauty in imperfection, impermanence, and incompleteness.',
+        '它让「旧物新生」不必修复如新：裂痕本身就是第二次生命。',
+        'It frees Object Afterlife from restoring things to new: the crack is the second life.'),
+      light('oddity', '太空怪人', 'Space Oddity', 'work', 'echo', 7, 0.34,
+        '大卫·鲍伊的歌：一位宇航员在遥远的轨道上与地面失去联系。',
+        'David Bowie’s song about an astronaut drifting out of contact with ground control.',
+        '它回应「慢信」：当信要走很久才能抵达，说出口的话会变成什么？',
+        'It echoes Slow Letters: what do words become when they take a long time to arrive?', 0.3),
+      light('boundary', '边界物', 'Boundary Object', 'concept', 'border', 5, 0.3,
+        '不同群体可以共同使用、却各自理解的物件或概念。',
+        'An object different groups can share while each reads it in its own way.',
+        '它让「被需要感」有了一个具体的载体：一样东西，同时被两个人需要。',
+        'It gives Being Needed a concrete carrier: one thing, needed by two people at once.')
+    ];
+    const anchors = [
+      { role: 'recent', idea: points[3].idea, point: points[3] },
+      { role: 'frontier', idea: points[1].idea, point: points[1] },
+      { role: 'old', idea: points[4].idea, point: points[4] }
+    ];
+    return {
+      context: {
+        points,
+        items: [],
+        anchorMeans: null,
+        rawBounds: { xMin: -1, xMax: 1, yMin: -1, yMax: 1 },
+        vectorDimension: 0
+      },
+      anchors,
+      lights,
+      date: localDateKey(),
+      preview: true,
+      cover: true
+    };
+  }
+
   async function buildWorldData() {
-    const previewRequested = ['127.0.0.1', 'localhost'].includes(window.location.hostname)
-      && new URLSearchParams(window.location.search).get('worldPreview') === '1';
+    const isLocalHost = ['127.0.0.1', 'localhost'].includes(window.location.hostname);
+    const query = new URLSearchParams(window.location.search);
+    if (isLocalHost && (query.get('worldCover') === '1' || query.get('worldMock') === '1')) return buildCoverMockData();
+    const previewRequested = isLocalHost && query.get('worldPreview') === '1';
     if (previewRequested) return buildLocalPreviewData();
     const context = await window.DrawerAtlasView.getSemanticContext();
     if (!context.points.length) return { context, anchors: [], lights: [], date: localDateKey() };
