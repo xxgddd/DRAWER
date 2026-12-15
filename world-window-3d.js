@@ -1727,6 +1727,15 @@ function initGalaxyEngine() {
     }
   }
 
+  // Replays the camera dive + sun ignition (without the veil) when the
+  // World Window is entered again from the home portal.
+  function replayDive() {
+    if (COVER || !everActivated) return;
+    introDone = false;
+    flags.sunWave = false;
+    startTime = performance.now() - 1500;
+  }
+
   function setWorldData(data) {
     const signature = JSON.stringify([
       window.currentLanguage,
@@ -2044,6 +2053,7 @@ function initGalaxyEngine() {
   return {
     activate,
     deactivate,
+    replayDive,
     resize,
     setWorldData,
     selectLight,

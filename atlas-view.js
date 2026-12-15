@@ -30,6 +30,8 @@
   let atlasGuideActive = false;
   let atlasGuidePhase = 0;
   let atlasGuideTimer = null;
+  let atlasDemoActive = new URLSearchParams(window.location.search).get('atlasDemo') === '1'
+    || new URLSearchParams(window.location.search).get('demo') === 'year';
 
   function isActive() {
     return atlasMode === 'atlas'
@@ -261,6 +263,7 @@
   }
 
   function shouldOfferGuide() {
+    if (atlasDemoActive) return false;
     const forced = new URLSearchParams(window.location.search).get('concept') === '1';
     if (forced) return true;
     if (localStorage.getItem(GUIDE_STORAGE_KEY)) return false;
@@ -707,16 +710,265 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     return value => rangeStart + ((value - domainStart) / span) * (rangeEnd - rangeStart);
   }
 
-  function axisText(svg, x, y, text, anchor = 'middle') {
+  function buildSimulatedYearAtlasData() {
+    const year = new Date().getFullYear();
+    const ts = (month, day) => new Date(year, month - 1, day, 21, 15).getTime();
+    const isEn = currentLanguage === 'en';
+    const specs = [
+      {
+        id: 'demo-c1',
+        name: 'Personal Making',
+        color: '#5fc9cf',
+        stars: [
+          { id: 'd-pm-1', name: '安静的软件应该像一件乐器', en: 'Quiet software should feel like an instrument', core: '不是替你决定下一步，而是把你的注意力稳稳接住。', coreEn: 'Not deciding your next move, but holding your attention steadily.', x: -0.86, y: 0.34, m: 1, d: 14, turns: 6, nodes: 6, branches: 3, supernova: true },
+          { id: 'd-pm-2', name: '把语音备忘录当成未烧制的陶土', en: 'Voice notes as unfired clay', core: '刚说出口的句子最诚实，不需要一上来就整理成提纲。', coreEn: 'Spoken fragments are most honest before they are forced into outlines.', x: -0.74, y: 0.51, m: 2, d: 19, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-pm-3', name: '排版节奏决定思考的呼吸速度', en: 'Typography as emotional pacing', core: '行距和衬线字能让一个人慢半拍再回答自己。', coreEn: 'Leading and serif rhythm let you pause half a beat before answering yourself.', x: -0.64, y: 0.39, m: 4, d: 8, turns: 5, nodes: 5, branches: 2 },
+          { id: 'd-pm-4', name: '本地优先的私人思维抽屉', en: 'Local-first personal archive', core: '属于自己的草稿不该有被围观的压力。', coreEn: 'Private drafts should never feel like they are performing for an audience.', x: -0.58, y: 0.62, m: 5, d: 22, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-pm-5', name: '用微交互代替弹窗提示', en: 'Micro-interactions over modal alerts', core: '好的反馈像光晕轻轻亮一下，而不是打断你。', coreEn: 'Good feedback glows softly instead of interrupting your flow.', x: -0.45, y: 0.69, m: 7, d: 6, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-pm-6', name: '为未完成的念头保留第二次生命', en: 'Giving unfinished thoughts a second life', core: '三个月前的一句随口记录，换个季节突然就懂了。', coreEn: 'A casual line from three months ago suddenly clicks in another season.', x: -0.52, y: 0.83, m: 9, d: 17, turns: 5, nodes: 4, branches: 3 },
+          { id: 'd-pm-7', name: '慢发布仪式：只分享沉淀过的内容', en: 'Slow publishing ritual', core: '把表达和即时反馈解绑，创作会诚实得多。', coreEn: 'Uncoupling expression from instant metrics makes work far more honest.', x: -0.33, y: 0.77, m: 11, d: 3, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pm-8', name: '手绘草图与代码的混合工作台', en: 'A hybrid bench for ink sketches and code', core: '让不精准的笔触和精准的逻辑留在同一张桌子上。', coreEn: 'Keeping loose ink strokes and crisp logic on the same desk.', x: -0.81, y: 0.66, m: 6, d: 12, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-pm-9', name: '可触摸的物理旋钮界面', en: 'Tactile hardware dials for digital focus', core: '拧动阻尼旋钮切换专注模式，比点菜单有仪式感得多。', coreEn: 'Turning a weighted dial to shift focus feels far more grounded than menus.', x: -0.68, y: 0.78, m: 10, d: 28, turns: 4, nodes: 3, branches: 2 }
+        ]
+      },
+      {
+        id: 'demo-c2',
+        name: 'Public Building',
+        color: '#ff9440',
+        stars: [
+          { id: 'd-pb-1', name: '高密度城市里的小型创作者客厅', en: 'Small creative salons in dense cities', core: '不需要宏大叙事，只要八个人围着一张桌子展示半成品。', coreEn: 'No grand manifestos — just eight people around a table sharing half-built things.', x: 0.62, y: 0.70, m: 2, d: 11, turns: 7, nodes: 6, branches: 3, supernova: true },
+          { id: 'd-pb-2', name: '用粗糙原型代替精修方案去对话', en: 'Public prototypes over polished decks', core: '早一点把真实可点的东西放到桌上，反馈才不是客套。', coreEn: 'Putting something clickable on the table early replaces polite praise with real signal.', x: 0.81, y: 0.57, m: 3, d: 25, turns: 5, nodes: 5, branches: 2 },
+          { id: 'd-pb-3', name: '社区修理图书馆与工具漂流', en: 'Neighborhood repair library', core: '借一把电钻往往比社交媒体更容易认识邻居。', coreEn: 'Borrowing a drill introduces you to your street faster than any app.', x: 0.50, y: 0.48, m: 5, d: 14, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-pb-4', name: '给古怪副业的微型资助计划', en: 'Micro-grants for weird side projects', core: '很多好东西死在没人认真说一句“这个值得试试”。', coreEn: 'Too many strange, wonderful ideas die for lack of one sincere "try it."', x: 0.72, y: 0.84, m: 6, d: 28, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-pb-5', name: '陌生人之间的主题明信片交换', en: 'Letters between strangers', core: '慢一点的书信反而能让人卸下防御。', coreEn: 'Slow mail lets strangers drop their guard.', x: 0.90, y: 0.36, m: 8, d: 19, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pb-6', name: '城市第三空间里的共同专注夜', en: 'Civic third places for quiet co-working', core: '各自做自己的事，但共享同一盏灯的温暖。', coreEn: 'Working separately while sharing the warmth of the same lamp.', x: 0.59, y: 0.25, m: 10, d: 9, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-pb-7', name: '开放工作室之夜：只展示失败版本', en: 'Open studio night for work-in-progress', core: '把弯路摆出来，大家才会真正开始交流方法。', coreEn: 'Showing the detours is what finally turns a showcase into a conversation.', x: 0.42, y: 0.64, m: 11, d: 24, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-pb-8', name: '让城市路牌多一点人情味', en: 'Readable, humane city signage', core: '指引方向的同时，也可以告诉你往前走五分钟有片树荫。', coreEn: 'Wayfinding that also mentions the shade trees five minutes ahead.', x: 0.76, y: 0.14, m: 12, d: 4, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pb-9', name: '共享食谱墙与街区晚饭局', en: 'Shared recipe wall for block dinners', core: '用一道家常菜把一栋楼里互不相识的人连起来。', coreEn: 'One home-cooked dish linking an entire apartment building.', x: 0.87, y: 0.71, m: 7, d: 15, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-pb-10', name: '公共空间的雨天借伞与留言本', en: 'Rainy-day umbrella exchange & guestbook', core: '每把伞柄上挂一张小卡，记录它去过的街区。', coreEn: 'Every shared umbrella carries a tiny tag logging the neighborhoods it crossed.', x: 0.71, y: 0.40, m: 9, d: 8, turns: 4, nodes: 3, branches: 2 }
+        ]
+      },
+      {
+        id: 'demo-c3',
+        name: 'Inner Reflection',
+        color: '#84d9c4',
+        stars: [
+          { id: 'd-ir-1', name: '城市只留照片，不留真正的记忆', en: 'The city keeps photos, not memory', core: '我们拍得越多，反而越容易忘记当时风吹过来的温度。', coreEn: 'The more we photograph a street, the faster we forget how the wind felt.', x: -0.49, y: -0.53, m: 1, d: 26, turns: 6, nodes: 6, branches: 3, supernova: true },
+          { id: 'd-ir-2', name: '把无聊当成直觉发芽的信号', en: 'Noticing boredom as a signal', core: '每一次急着刷手机，其实都在打断一个快成形的念头。', coreEn: 'Every reflex to check a feed interrupts a half-formed intuition.', x: -0.62, y: -0.42, m: 3, d: 9, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ir-3', name: '不戴耳机的傍晚散步', en: 'Evening walks without headphones', core: '把声音还给街道后，脑子里的杂音反而安静下来。', coreEn: 'Giving sound back to the street quiets the static inside.', x: -0.40, y: -0.66, m: 4, d: 27, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-ir-4', name: '睡眠是最安静的语义聚类', en: 'Sleep as quiet synthesis', core: '白天想不通的结，醒来时常常自己松开了。', coreEn: 'Knots that resist all afternoon often untangle themselves overnight.', x: -0.56, y: -0.71, m: 6, d: 15, turns: 5, nodes: 4, branches: 2 },
+          { id: 'd-ir-5', name: '给微妙的情绪起准确的名字', en: 'Naming subtle moods', core: '一旦说清那种失落不是焦虑而是倦意，它就不那么重了。', coreEn: 'Realizing a heaviness is fatigue rather than dread makes it lighter immediately.', x: -0.71, y: -0.58, m: 8, d: 7, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-ir-6', name: '倾听拖延背后的阻力', en: 'Listening to resistance', core: '不想动手往往不是懒，是方向还没对齐内心。', coreEn: 'Procrastination is rarely laziness — usually a compass slightly off true north.', x: -0.44, y: -0.38, m: 10, d: 21, turns: 4, nodes: 3, branches: 2 },
+          { id: 'd-ir-7', name: '为什么旧日记读起来像陌生人写的', en: 'Why old notebooks read like another self', core: '人是在不知不觉间换过好几轮坐标的。', coreEn: 'We silently trade coordinates several times without noticing.', x: -0.31, y: -0.52, m: 12, d: 2, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-ir-8', name: '独处时的时间膨胀感', en: 'How solitude stretches an afternoon', core: '不被切碎的两小时，能装下比一整周还多的余韵。', coreEn: 'Two unbroken hours can hold more resonance than a fragmented week.', x: -0.66, y: -0.78, m: 5, d: 19, turns: 3, nodes: 2, branches: 1 }
+        ]
+      },
+      {
+        id: 'demo-c4',
+        name: 'World Watching',
+        color: '#e6b467',
+        stars: [
+          { id: 'd-ww-1', name: '咖啡馆如何塑造独处时的安全感', en: 'How cafés shape solitary focus', core: '恰到好处的背景白噪音和边界感，让人既不孤单也不被打扰。', coreEn: 'Just enough ambient murmur to feel accompanied without being interrupted.', x: 0.08, y: -0.36, m: 2, d: 28, turns: 5, nodes: 5, branches: 2, supernova: true },
+          { id: 'd-ww-2', name: '旧书店为什么总让人走得更慢', en: 'Why old bookstores feel slower', core: '没有算法推荐的架子，反而给了偶遇留出余地。', coreEn: 'Shelves without recommendation feeds leave room for serendipity.', x: 0.24, y: -0.50, m: 4, d: 16, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ww-3', name: '路灯色温与夜晚街道的情绪', en: 'Streetlight color and night mood', core: '暖黄钠灯换成冷白 LED 后，整条街的叙事都变了。', coreEn: 'Swapping warm sodium lamps for cold LEDs rewrites a street’s entire mood.', x: 0.19, y: -0.71, m: 6, d: 4, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-ww-4', name: '邀请人多坐五分钟的城市长椅', en: 'Urban benches that invite staying', core: '朝向树荫而不是马路的长椅，会悄悄改变一条街的停留时间。', coreEn: 'Benches facing trees instead of traffic quietly lengthen how long people linger.', x: 0.37, y: -0.81, m: 8, d: 29, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ww-5', name: '不同季节里早高峰地铁的节奏', en: 'Subway rhythms across seasons', core: '冬天的大衣和夏天的日光，让同一节车厢有不同的呼吸。', coreEn: 'Winter coats and summer glare give the exact same train car a different breath.', x: 0.54, y: -0.76, m: 9, d: 28, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-ww-6', name: '候车室里的等待建筑学', en: 'Architecture of waiting rooms', core: '好的等待空间不催你，而是允许你暂时悬停。', coreEn: 'A generous waiting room does not rush you; it lets you hover.', x: 0.70, y: -0.85, m: 11, d: 14, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-ww-7', name: '菜市场早晨六点的声景地图', en: 'Soundscape of a wet market at 6am', core: '冰块、塑料袋和讨价还价组成城市最真实的节拍器。', coreEn: 'Crushed ice, rustling bags, and banter form the city’s truest metronome.', x: 0.42, y: -0.62, m: 3, d: 21, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-ww-8', name: '雨后便利店玻璃上的倒影剧场', en: 'Reflections on convenience store glass after rain', core: '霓虹在湿漉漉的人行道上拉长，像城市自带的电影滤镜。', coreEn: 'Neon stretched across wet asphalt acts like the city’s own cinema lens.', x: 0.04, y: -0.63, m: 10, d: 5, turns: 2, nodes: 2, branches: 1 }
+        ]
+      },
+      {
+        id: 'demo-c5',
+        name: 'Threshold & Craft',
+        color: '#d9c39e',
+        stars: [
+          { id: 'd-tc-1', name: '从观察滑向动手的那一瞬间', en: 'When observation turns into making', core: '当你开始嫌弃现状多了一点点不甘心，作品就已经开始了。', coreEn: 'The work begins the exact second quiet noticing tips into restless care.', x: -0.18, y: 0.16, m: 3, d: 18, turns: 6, nodes: 5, branches: 3 },
+          { id: 'd-tc-2', name: '品味与手艺之间的时间差', en: 'The gap between taste and craft', core: '焦虑往往来自眼睛已经走远，手还在路上。', coreEn: 'Frustration is usually your eye arriving ahead of your hands.', x: -0.27, y: 0.02, m: 5, d: 7, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-tc-3', name: '同时握住两个相反的隐喻', en: 'Holding two opposing metaphors', core: '既要像档案馆一样克制，又要像宇宙一样有惊奇感。', coreEn: 'Restrained like an archive, yet capable of cosmic wonder.', x: 0.04, y: 0.06, m: 7, d: 23, turns: 5, nodes: 5, branches: 2, supernova: true },
+          { id: 'd-tc-4', name: '把碎片攒成一条可回望的线索', en: 'Turning fragments into a body of work', core: '单看都是碎屑，连起来才发现原来自己一整年都在问同一个问题。', coreEn: 'Alone they look like crumbs; connected, they reveal one question asked all year.', x: -0.11, y: -0.09, m: 9, d: 6, turns: 4, nodes: 3, branches: 2 },
+          { id: 'd-tc-5', name: '哪些东西值得永远保持私密', en: 'What deserves to stay private', core: '不是每个好想法都要变成公开内容。', coreEn: 'Not every meaningful thought needs to become public output.', x: -0.05, y: 0.25, m: 11, d: 18, turns: 3, nodes: 2, branches: 1 },
+          { id: 'd-tc-6', name: '删掉一半元素之后留下的骨架', en: 'The skeleton left after cutting half', core: '真正站得住的设计，往往是在做减法时才显形。', coreEn: 'What truly belongs only appears after you remove half the room.', x: 0.13, y: -0.07, m: 8, d: 12, turns: 4, nodes: 4, branches: 2 }
+        ]
+      },
+      {
+        id: 'demo-c6',
+        name: 'Sound & Cinema',
+        color: '#82ace2',
+        stars: [
+          { id: 'd-sc-1', name: '电影里沉默的三秒钟比台词更有力', en: 'Three seconds of film silence over dialogue', core: '留白让观众把自己的记忆填进银幕里。', coreEn: 'A held silence lets the viewer project their own memory onto the frame.', x: -0.88, y: -0.18, m: 2, d: 5, turns: 5, nodes: 5, branches: 2, supernova: true },
+          { id: 'd-sc-2', name: '用田野录音拼出一张城市季节地图', en: 'Field recordings as a seasonal city map', core: '夏夜蝉鸣和冬日暖气管，比照片更能瞬间召回某一年。', coreEn: 'Cicadas and winter radiator hums summon a year faster than photos.', x: -0.78, y: -0.04, m: 4, d: 22, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-sc-3', name: '百叶窗透进来的午后光线节奏', en: 'Afternoon light paced through blinds', core: '光影移动的速度让人第一次用肉眼看见时间。', coreEn: 'Slowly drifting slats make the passage of time visible.', x: -0.68, y: -0.19, m: 7, d: 30, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-sc-4', name: '为日常散步定制的环境音配乐', en: 'Ambient scores tailored to daily walks', core: '不是隔绝世界，而是给现实轻轻垫一层和声。', coreEn: 'Not blocking out the street, just laying a soft harmonic bed beneath it.', x: -0.92, y: -0.35, m: 9, d: 14, turns: 4, nodes: 3, branches: 2 },
+          { id: 'd-sc-5', name: '雨滴敲在铁皮屋檐上的拟音美学', en: 'Foley aesthetics of rain on tin roofs', core: '最让人安心的声音往往带着一点不规则的颗粒感。', coreEn: 'The most comforting sounds carry slight, irregular grain.', x: -0.81, y: -0.31, m: 11, d: 9, turns: 2, nodes: 2, branches: 1 }
+        ]
+      },
+      {
+        id: 'demo-c7',
+        name: 'Play & Speculation',
+        color: '#e58f7c',
+        stars: [
+          { id: 'd-ps-1', name: '没有胜负条件的散步微游戏', en: 'A walking micro-game with no win state', core: '规则只是“找到三个被植物吞掉的栏杆”，游戏就成立了。', coreEn: 'One rule — find three fences reclaimed by ivy — turns a block into play.', x: 0.34, y: 0.24, m: 1, d: 19, turns: 5, nodes: 5, branches: 3, supernova: true },
+          { id: 'd-ps-2', name: '虚构一座只存在于雨天的地铁站', en: 'A fictional subway station open only in rain', core: '用地图学和时刻表去写短篇小说。', coreEn: 'Writing short fiction through transit maps and timetables.', x: 0.45, y: 0.08, m: 3, d: 12, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ps-3', name: '口袋大小的凸版印刷独立小志', en: 'Pocket-sized letterpress zines', core: '八页纸的限制反而逼出最锋利的表达。', coreEn: 'Eight folded pages force sharper ideas than an infinite canvas.', x: 0.25, y: 0.09, m: 6, d: 21, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-ps-4', name: '用旧钟表零件做微型桌面机械玩具', en: 'Tiny kinetic desk toys from watch parts', core: '不解决任何效率问题，只负责在发呆时轻轻摆动。', coreEn: 'Solves zero productivity problems; simply rocks gently while you think.', x: 0.48, y: -0.08, m: 8, d: 3, turns: 3, nodes: 2, branches: 1 },
+          { id: 'd-ps-5', name: '如果每个浏览器标签页都会慢慢褪色', en: 'What if browser tabs gently faded with age', core: '让数字世界也拥有纸张发黄的自然代谢。', coreEn: 'Giving digital clutter the natural patina of yellowing paper.', x: 0.35, y: -0.05, m: 12, d: 11, turns: 4, nodes: 4, branches: 2 }
+        ]
+      },
+      {
+        id: 'demo-drift',
+        name: 'Drifting',
+        color: '#aebccc',
+        drift: true,
+        stars: [
+          { id: 'd-dr-1', name: '凌晨三点冰箱的嗡嗡声', en: 'The fridge hum at 3am', core: '只记下了一句，还没想好它想说什么。', coreEn: 'A single late-night note, still waiting to unfold.', x: -0.94, y: 0.06, m: 1, d: 8, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-2', name: '如果雨有不同的方言', en: 'If rain had regional dialects', core: '一闪而过的比喻。', coreEn: 'A passing metaphor caught mid-stride.', x: -0.19, y: -0.87, m: 3, d: 30, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-3', name: '电梯里的沉默礼仪', en: 'Elevator silence etiquette', core: '还没展开。', coreEn: 'An unexpanded micro-observation.', x: 0.92, y: -0.12, m: 5, d: 2, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-4', name: '收集陌生人的购物清单', en: 'Collecting strangers’ shopping lists', core: '有点怪，但很想试试。', coreEn: 'Slightly odd, quietly compelling.', x: 0.93, y: 0.05, m: 6, d: 11, turns: 2, nodes: 1, branches: 0 },
+          { id: 'd-dr-5', name: '旧钥匙都打开过什么门', en: 'What old keys once opened', core: '一个画面，先放着。', coreEn: 'Just an image, kept warm for later.', x: -0.37, y: 0.42, m: 7, d: 19, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-6', name: '给云起名字的人', en: 'People who name clouds', core: '想到就记下。', coreEn: 'Captured on impulse.', x: 0.28, y: 0.88, m: 8, d: 25, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-7', name: '为什么手写会让人更诚实', en: 'Why handwriting feels more honest', core: '还在发芽。', coreEn: 'Still germinating.', x: -0.14, y: 0.85, m: 10, d: 2, turns: 2, nodes: 2, branches: 0 },
+          { id: 'd-dr-8', name: '夏天最后一次游泳的感觉', en: 'The last swim of summer', core: '只是一种感觉。', coreEn: 'Pure sensory trace.', x: -0.86, y: 0.86, m: 9, d: 1, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-9', name: '路边被遗忘的公用电话', en: 'Forgotten street payphones', core: '还没想清楚。', coreEn: 'Half-formed curiosity.', x: -0.84, y: -0.82, m: 12, d: 9, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-10', name: '为什么机场的咖啡总带着出发的味道', en: 'Why airport coffee tastes like departure', core: '登机口随手记。', coreEn: 'Jotted down at the boarding gate.', x: 0.87, y: -0.78, m: 4, d: 3, turns: 1, nodes: 1, branches: 0 },
+          { id: 'd-dr-11', name: '把一天拆成三个光影章节', en: 'Splitting a day into three chapters of light', core: '早光、午影、暮色。', coreEn: 'Morning glare, noon shadow, dusk.', x: -0.16, y: -0.32, m: 11, d: 27, turns: 2, nodes: 1, branches: 0 },
+          { id: 'd-dr-12', name: '书页折角背后的阅读情绪', en: 'Dog-eared pages as emotional bookmarks', core: '比划线更私密的记号。', coreEn: 'More intimate than a highlight.', x: 0.14, y: -0.89, m: 7, d: 11, turns: 1, nodes: 1, branches: 0 }
+        ]
+      }
+    ];
+
+    const allPoints = [];
+    const clusters = specs.map(spec => {
+      const points = spec.stars.map(star => {
+        const createdAt = ts(star.m, star.d);
+        const idea = {
+          id: star.id,
+          name: isEn ? star.en : star.name,
+          type: star.supernova ? 'supernova' : 'star',
+          createdAt,
+          updatedAt: createdAt,
+          card: {
+            core: isEn ? (star.coreEn || star.core) : star.core,
+            branches: Array.from({ length: star.branches || 1 }, (_, i) => `branch-${i}`)
+          },
+          nodes: Array.from({ length: star.nodes || 2 }, (_, i) => ({ id: `${star.id}-n${i}`, text: '' })),
+          messages: Array.from({ length: (star.turns || 2) * 2 }, (_, i) => ({ role: i % 2 === 0 ? 'user' : 'assistant', content: '' }))
+        };
+        const pt = { id: star.id, idea, x: star.x, y: star.y, layoutX: star.x, layoutY: star.y };
+        allPoints.push(pt);
+        return pt;
+      });
+      const centroid = {
+        x: points.reduce((sum, p) => sum + p.x, 0) / points.length,
+        y: points.reduce((sum, p) => sum + p.y, 0) / points.length
+      };
+      return {
+        id: spec.id,
+        name: spec.name,
+        color: spec.color,
+        centroid,
+        points,
+        layoutPoints: points,
+        isConstellation: !spec.drift,
+        edges: spec.drift ? [] : DrawerAtlasSpace.minimumSpanningTree(points),
+        firstTimestamp: Math.min(...points.map(p => p.idea.createdAt))
+      };
+    });
+
+    const terraRegions = [
+      {
+        id: 'demo-terra-1',
+        x: 0.08,
+        y: 0.58,
+        radius: 0.19,
+        name: 'Make & Begin',
+        starter: isEn
+          ? 'What is one small thing you could build this week before it feels ready?'
+          : '如果不需要等它完全成熟，这周你能先亲手做出哪件最小的东西？',
+        alternatives: isEn
+          ? ['Turn one quiet observation into a 1-day prototype.', 'Invite one friend to test an unfinished sketch.']
+          : ['把一个安静的观察，压缩成一天能做出来的粗糙原型。', '找一个信任的朋友，看看你最未完成的那版草稿。']
+      },
+      {
+        id: 'demo-terra-2',
+        x: 0.72,
+        y: -0.43,
+        radius: 0.18,
+        name: 'Shared Rituals',
+        starter: isEn
+          ? 'Which solitary habit of yours might feel richer if practiced alongside others?'
+          : '你那些习惯独自完成的观察与散步，哪一件如果和别人一起做会完全不同？',
+        alternatives: isEn
+          ? ['Host a 45-minute silent reading or sketching walk.', 'Collect three people’s notes on the same street corner.']
+          : ['发起一次 45 分钟不说话的城市散步或共同速写。', '请三个人写下对同一个街角的不同记忆。']
+      }
+    ];
+
+    return {
+      points: allPoints,
+      clusters,
+      bridges: buildClusterBridges(clusters.filter(cluster => cluster.isConstellation)),
+      terraRegions,
+      vectorDimension: 0,
+      simulatedDemo: true
+    };
+  }
+
+  function ensureDemoToggle() {
+    const wrap = document.getElementById('atlasCanvasWrap');
+    if (!wrap) return;
+    let btn = document.getElementById('atlasDemoToggle');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'atlasDemoToggle';
+      btn.type = 'button';
+      btn.className = 'atlas-demo-toggle';
+      btn.addEventListener('click', () => toggleDemo());
+      wrap.appendChild(btn);
+    }
+    btn.classList.toggle('active', atlasDemoActive);
+    btn.innerHTML = atlasDemoActive
+      ? `<span>✦</span><span>${t('回到我的星图', 'BACK TO MY ATLAS')}</span>`
+      : `<span>✦</span><span>${t('模拟完整一年星图', 'SIMULATE FULL YEAR')}</span>`;
+  }
+
+  function setDemo(enabled) {
+    atlasDemoActive = Boolean(enabled);
+    if (atlasDemoActive) {
+      if (atlasGuideTimer) clearTimeout(atlasGuideTimer);
+      atlasGuideTimer = null;
+      atlasGuideActive = false;
+      const guide = document.getElementById('atlasConceptGuide');
+      guide?.classList.remove('show');
+      guide?.setAttribute('aria-hidden', 'true');
+    }
+    selectedTerraId = null;
+    closeExpedition();
+    atlasData = null;
+    const expKicker = document.querySelector('#atlasExpedition .atlas-expedition-kicker');
+    if (expKicker) expKicker.textContent = t('🧭 启程探索', '🧭 CHART AN EXPEDITION');
+    const expQ = document.querySelector('#atlasExpedition .atlas-expedition-question > div');
+    if (expQ) expQ.textContent = t('启程之问', 'STARTER QUESTION');
+    const expAlt = document.querySelector('#atlasExpedition .atlas-expedition-alternatives > div');
+    if (expAlt) expAlt.textContent = t('或者试试', 'OR TRY');
+    ensureDemoToggle();
+    renderAtlas(true);
+  }
+
+  function toggleDemo() {
+    setDemo(!atlasDemoActive);
+  }
+
+  function axisText(svg, xPos, yPos, text, anchor = 'middle') {
     svg.append('text')
       .attr('class', 'atlas-axis-label')
-      .attr('x', x)
-      .attr('y', y)
+      .attr('x', xPos)
+      .attr('y', yPos)
       .attr('text-anchor', anchor)
-      .attr('fill', 'rgba(246,245,243,.25)')
+      .attr('fill', 'rgba(246,245,243,.42)')
       .attr('font-family', 'Space Mono, monospace')
       .attr('font-size', 9)
-      .attr('letter-spacing', '.08em')
+      .attr('letter-spacing', '.12em')
       .text(text);
   }
 
@@ -740,17 +992,19 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
   function renderAtlasSvg(data) {
     const wrap = document.getElementById('atlasCanvasWrap');
     if (!wrap || typeof d3 === 'undefined') return;
+    ensureDemoToggle();
     const width = wrap.clientWidth || 900;
     const height = wrap.clientHeight || 620;
     const reservePanel = selectedTerraId && width > 980 ? 410 : 0;
     const plot = {
-      left: width > 620 ? 70 : 42,
-      right: Math.max(width > 620 ? 280 : 180, width - reservePanel - 42),
-      top: width > 900 ? 142 : (width > 620 ? 160 : 124),
-      bottom: height - (width > 620 ? 62 : 88)
+      left: width > 620 ? 116 : 48,
+      right: Math.max(width > 620 ? 340 : 200, width - reservePanel - (width > 620 ? 116 : 48)),
+      top: width > 900 ? 148 : (width > 620 ? 162 : 128),
+      bottom: height - (width > 620 ? 92 : 96)
     };
     const x = mapFactory(-1, 1, plot.left, plot.right);
     const y = mapFactory(-1, 1, plot.bottom, plot.top);
+
     const guide = document.getElementById('atlasConceptGuide');
     if (guide && data.conceptPreview) {
       let guideX = plot.left + 38;
@@ -771,41 +1025,314 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         guideX = connectorX + 150;
         guideY = connectorY - 72;
       }
-      const guideWidth = Math.min(300, Math.max(220, width * .24));
+      const guideWidth = Math.min(300, Math.max(220, width * 0.24));
       const guideLeft = Math.max(24, Math.min(width - guideWidth - 24, guideX));
       const guideTop = Math.max(92, Math.min(height - 150, guideY));
       guide.style.width = `${guideWidth}px`;
       guide.style.left = `${guideLeft}px`;
       guide.style.top = `${guideTop}px`;
-      window.positionSceneGuideConnector?.(
-        guide,
-        connectorX,
-        connectorY,
-        guideLeft,
-        guideTop,
-        guideWidth
-      );
+      window.positionSceneGuideConnector?.(guide, connectorX, connectorY, guideLeft, guideTop, guideWidth);
     }
+
     const svg = d3.select('#atlasSvg');
     svg.attr('viewBox', `0 0 ${width} ${height}`)
       .classed('atlas-concept-preview', Boolean(data.conceptPreview))
       .selectAll('*').remove();
 
+    const defs = svg.append('defs');
+
+    const glowFilter = defs.append('filter')
+      .attr('id', 'atlasStarGlow')
+      .attr('x', '-80%').attr('y', '-80%')
+      .attr('width', '260%').attr('height', '260%');
+    glowFilter.append('feGaussianBlur').attr('stdDeviation', '2.6').attr('result', 'blur');
+    const merge = glowFilter.append('feMerge');
+    merge.append('feMergeNode').attr('in', 'blur');
+    merge.append('feMergeNode').attr('in', 'SourceGraphic');
+
+    const hatch = defs.append('pattern')
+      .attr('id', 'atlasTerraHatch')
+      .attr('width', 9).attr('height', 9)
+      .attr('patternUnits', 'userSpaceOnUse')
+      .attr('patternTransform', 'rotate(38)');
+    hatch.append('line')
+      .attr('x1', 0).attr('y1', 0).attr('x2', 0).attr('y2', 9)
+      .attr('stroke', 'rgba(246,245,243,0.036)')
+      .attr('stroke-width', 1);
+
+    const addCloudFilter = (id, seed, frequency, scale, blur) => {
+      const filter = defs.append('filter')
+        .attr('id', id)
+        .attr('x', '-60%').attr('y', '-60%')
+        .attr('width', '220%').attr('height', '220%');
+      filter.append('feTurbulence')
+        .attr('type', 'fractalNoise')
+        .attr('baseFrequency', frequency)
+        .attr('numOctaves', 3)
+        .attr('seed', seed)
+        .attr('result', 'noise');
+      filter.append('feDisplacementMap')
+        .attr('in', 'SourceGraphic')
+        .attr('in2', 'noise')
+        .attr('scale', scale)
+        .attr('xChannelSelector', 'R')
+        .attr('yChannelSelector', 'G')
+        .attr('result', 'warped');
+      filter.append('feGaussianBlur').attr('in', 'warped').attr('stdDeviation', blur);
+    };
+    data.clusters.forEach((cluster, idx) => addCloudFilter(`atlasCloud-${idx}`, 3 + idx * 7, '0.02', 34, 6));
+    const softBlur = defs.append('filter').attr('id', 'atlasSoftBlur').attr('x', '-100%').attr('y', '-100%').attr('width', '300%').attr('height', '300%');
+    softBlur.append('feGaussianBlur').attr('stdDeviation', 1.8);
+
+    data.clusters.forEach((cluster, idx) => {
+      const grad = defs.append('radialGradient')
+        .attr('id', `atlasNebula-${idx}`)
+        .attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
+      grad.append('stop').attr('offset', '0%').attr('stop-color', cluster.color).attr('stop-opacity', 0.05);
+      grad.append('stop').attr('offset', '52%').attr('stop-color', cluster.color).attr('stop-opacity', 0.022);
+      grad.append('stop').attr('offset', '100%').attr('stop-color', cluster.color).attr('stop-opacity', 0);
+    });
+
+    // 1. Irregular sky: a warped Milky Way band, dark dust lane, clumped dust, far galaxies
+    const sky = svg.append('g').attr('class', 'atlas-sky').attr('pointer-events', 'none');
+    const bandAngle = -21;
+    const bandRad = (bandAngle * Math.PI) / 180;
+    const bandCx = width * 0.5;
+    const bandCy = height * 0.53;
+    const bandLength = Math.hypot(width, height) * 0.62;
+    const bandThickness = Math.max(70, height * 0.13);
+    const gaussianish = seed => (
+      stableUnit(`${seed}:a`) + stableUnit(`${seed}:b`) + stableUnit(`${seed}:c`) - 1.5
+    ) / 1.5;
+    const dustLayer = sky.append('g').attr('class', 'atlas-bg-dust');
+    const putDust = (px, py, seed, boost = 0) => {
+      if (px < 18 || py < 18 || px > width - 18 || py > height - 18) return;
+      const rr = stableUnit(`${seed}:r`);
+      const rt = stableUnit(`${seed}:t`);
+      const dot = dustLayer.append('circle')
+        .attr('cx', px).attr('cy', py)
+        .attr('r', 0.3 + rr * (0.7 + boost * 0.5))
+        .attr('fill', rt > 0.74 ? '#c7dce8' : (rt < 0.18 ? '#f2d0a8' : '#eee9df'))
+        .attr('fill-opacity', 0.08 + rr * 0.2 + boost * 0.12);
+      if (rt > 0.93) {
+        dot.attr('class', 'atlas-dust-twinkle').style('animation-delay', `${(rr * 5).toFixed(2)}s`);
+      }
+    };
+    const uniformCount = width > 720 ? 210 : 110;
+    for (let i = 0; i < uniformCount; i++) {
+      putDust(stableUnit(`u-x-${i}`) * width, stableUnit(`u-y-${i}`) * height, `u-${i}`);
+    }
+    const bandCount = width > 720 ? 300 : 140;
+    for (let i = 0; i < bandCount; i++) {
+      const along = (stableUnit(`b-a-${i}`) - 0.5) * 2 * bandLength * 0.95;
+      const across = gaussianish(`b-c-${i}`) * bandThickness * (0.6 + stableUnit(`b-w-${i}`) * 0.7);
+      putDust(
+        bandCx + Math.cos(bandRad) * along - Math.sin(bandRad) * across,
+        bandCy + Math.sin(bandRad) * along + Math.cos(bandRad) * across,
+        `b-${i}`,
+        Math.max(0, 1 - Math.abs(across) / bandThickness) * 0.6
+      );
+    }
+    // a few irregular clumps scattered off-band
+    for (let c = 0; c < 7; c++) {
+      const clumpX = (0.12 + stableUnit(`clump-x-${c}`) * 0.76) * width;
+      const clumpY = (0.18 + stableUnit(`clump-y-${c}`) * 0.66) * height;
+      const clumpR = 18 + stableUnit(`clump-r-${c}`) * 34;
+      for (let i = 0; i < 22; i++) {
+        putDust(
+          clumpX + gaussianish(`k-${c}-${i}-x`) * clumpR,
+          clumpY + gaussianish(`k-${c}-${i}-y`) * clumpR * 0.7,
+          `k-${c}-${i}`,
+          0.2
+        );
+      }
+    }
+    // faint star fields gathered around every idea
+    data.points.forEach(pt => {
+      const px = x(pt.layoutX);
+      const py = y(pt.layoutY);
+      for (let i = 0; i < 7; i++) {
+        const spread = 26 + stableUnit(`${pt.id}:fs-s-${i}`) * 34;
+        putDust(
+          px + gaussianish(`${pt.id}:fs-x-${i}`) * spread,
+          py + gaussianish(`${pt.id}:fs-y-${i}`) * spread,
+          `${pt.id}:fs-${i}`,
+          0.15
+        );
+      }
+    });
+    // far-away galaxies: tiny tilted smudges
+    [[0.9, 0.2, 18, 0.9], [0.11, 0.62, 13, -0.5], [0.66, 0.9, 10, 0.3], [0.34, 0.14, 8, 1.2]].forEach(([fx, fy, size, tilt], i) => {
+      const gx = fx * width;
+      const gy = fy * height;
+      const galaxy = sky.append('g').attr('transform', `translate(${gx},${gy}) rotate(${tilt * 57.3})`);
+      galaxy.append('ellipse').attr('rx', size).attr('ry', size * 0.32)
+        .attr('fill', i % 2 ? '#bcd6e6' : '#f0d6b4').attr('fill-opacity', 0.16)
+        .attr('filter', 'url(#atlasSoftBlur)');
+      galaxy.append('ellipse').attr('rx', size * 0.38).attr('ry', size * 0.13)
+        .attr('fill', '#fff6e8').attr('fill-opacity', 0.28)
+        .attr('filter', 'url(#atlasSoftBlur)');
+      galaxy.append('circle').attr('r', 0.9).attr('fill', '#fffaf0').attr('fill-opacity', 0.75);
+    });
+    // a handful of bright foreground stars with diffraction spikes
+    [[0.07, 0.3], [0.95, 0.74], [0.47, 0.06], [0.28, 0.93]].forEach(([fx, fy], i) => {
+      const sx = fx * width;
+      const sy = fy * height;
+      const arm = 5 + stableUnit(`spike-${i}`) * 6;
+      sky.append('path')
+        .attr('d', `M${sx - arm},${sy} L${sx + arm},${sy} M${sx},${sy - arm} L${sx},${sy + arm}`)
+        .attr('stroke', '#f4efe6').attr('stroke-opacity', 0.32).attr('stroke-width', 0.6);
+      sky.append('circle').attr('cx', sx).attr('cy', sy).attr('r', 1.15)
+        .attr('fill', '#fffaf2').attr('fill-opacity', 0.85);
+    });
+
+    // 2. Precision Astrolabe / Celestial Chart Reference Grid
     const centerX = x(0);
     const centerY = y(0);
     const maximumRadius = Math.min(centerX - plot.left, plot.right - centerX, centerY - plot.top, plot.bottom - centerY);
-    const reference = svg.append('g').attr('fill', 'none').attr('stroke', 'rgba(255,255,255,.055)');
-    [0.34, 0.67, 1].forEach(scale => {
-      reference.append('circle').attr('cx', centerX).attr('cy', centerY).attr('r', maximumRadius * scale);
+    const reference = svg.append('g').attr('class', 'atlas-astrolabe').attr('fill', 'none').attr('pointer-events', 'none');
+
+    reference.append('ellipse')
+      .attr('cx', centerX)
+      .attr('cy', centerY)
+      .attr('rx', maximumRadius * 1.38)
+      .attr('ry', maximumRadius * 0.62)
+      .attr('transform', `rotate(-16 ${centerX} ${centerY})`)
+      .attr('stroke', 'rgba(238,231,218,.045)')
+      .attr('stroke-dasharray', '2,8');
+
+    [
+      { scale: 0.34, opacity: 0.085, dash: null },
+      { scale: 0.67, opacity: 0.075, dash: '3,6' },
+      { scale: 1.0, opacity: 0.135, dash: null }
+    ].forEach(ring => {
+      const circle = reference.append('circle')
+        .attr('cx', centerX)
+        .attr('cy', centerY)
+        .attr('r', maximumRadius * ring.scale)
+        .attr('stroke', `rgba(238,231,218,${ring.opacity})`)
+        .attr('stroke-width', ring.scale === 1 ? 0.9 : 0.75);
+      if (ring.dash) circle.attr('stroke-dasharray', ring.dash);
     });
-    reference.append('line').attr('x1', plot.left).attr('x2', plot.right).attr('y1', centerY).attr('y2', centerY);
-    reference.append('line').attr('x1', centerX).attr('x2', centerX).attr('y1', plot.top).attr('y2', plot.bottom);
 
-    axisText(svg, plot.left - 8, centerY - 8, t('向内 · SELF', 'INWARD · SELF'), 'start');
-    axisText(svg, plot.right + 8, centerY - 8, t('向外 · WORLD', 'OUTWARD · WORLD'), 'end');
-    axisText(svg, centerX, plot.top - 15, t('产出 · MAKE / ACT', 'OUTPUT · MAKE / ACT'));
-    axisText(svg, centerX, plot.bottom + 26, t('吸收 · NOTICE / UNDERSTAND', 'ABSORB · NOTICE / UNDERSTAND'));
+    for (let deg = 0; deg < 360; deg += 5) {
+      const rad = (deg * Math.PI) / 180;
+      const isCardinal = deg % 90 === 0;
+      const isMajor = deg % 30 === 0;
+      const tickLen = isCardinal ? 9 : (isMajor ? 6 : 3);
+      const rOuter = maximumRadius;
+      const rInner = maximumRadius - tickLen;
+      reference.append('line')
+        .attr('x1', centerX + Math.cos(rad) * rInner)
+        .attr('y1', centerY + Math.sin(rad) * rInner)
+        .attr('x2', centerX + Math.cos(rad) * rOuter)
+        .attr('y2', centerY + Math.sin(rad) * rOuter)
+        .attr('stroke', isCardinal ? 'rgba(244,196,134,.34)' : (isMajor ? 'rgba(238,231,218,.18)' : 'rgba(238,231,218,.08)'))
+        .attr('stroke-width', isCardinal ? 1 : 0.7);
+    }
 
+    const diagR = maximumRadius * 0.96;
+    [45, 135].forEach(deg => {
+      const rad = (deg * Math.PI) / 180;
+      reference.append('line')
+        .attr('x1', centerX - Math.cos(rad) * diagR)
+        .attr('y1', centerY - Math.sin(rad) * diagR)
+        .attr('x2', centerX + Math.cos(rad) * diagR)
+        .attr('y2', centerY + Math.sin(rad) * diagR)
+        .attr('stroke', 'rgba(238,231,218,.032)')
+        .attr('stroke-dasharray', '2,8');
+    });
+
+    const axisLeft = Math.max(28, plot.left - 36);
+    const axisRight = Math.min(width - reservePanel - 28, plot.right + 36);
+    const axisTop = Math.max(96, plot.top - 18);
+    const axisBottom = Math.min(height - 56, plot.bottom + 18);
+    reference.append('line').attr('x1', axisLeft).attr('x2', axisRight).attr('y1', centerY).attr('y2', centerY)
+      .attr('stroke', 'rgba(238,231,218,.095)').attr('stroke-width', 0.8);
+    reference.append('line').attr('x1', centerX).attr('x2', centerX).attr('y1', axisTop).attr('y2', axisBottom)
+      .attr('stroke', 'rgba(238,231,218,.095)').attr('stroke-width', 0.8);
+
+    reference.append('circle').attr('cx', centerX).attr('cy', centerY).attr('r', 4.5)
+      .attr('stroke', 'rgba(244,196,134,.28)').attr('stroke-width', 0.75);
+    reference.append('circle').attr('cx', centerX).attr('cy', centerY).attr('r', 1.2)
+      .attr('fill', 'rgba(244,196,134,.45)');
+
+    axisText(svg, axisLeft, centerY - 10, t('向内 · SELF', 'INWARD · SELF'), 'start');
+    axisText(svg, axisRight, centerY - 10, t('向外 · WORLD', 'OUTWARD · WORLD'), 'end');
+    axisText(svg, centerX, axisTop - 10, t('产出 · MAKE / ACT', 'OUTPUT · MAKE / ACT'), 'middle');
+    axisText(svg, centerX, axisBottom + 16, t('吸收 · NOTICE / UNDERSTAND', 'ABSORB · NOTICE / UNDERSTAND'), 'middle');
+
+    // 3. Organic territories: warped nebula clouds + hand-drawn wobbly contours
+    const territoryLayer = svg.append('g').attr('class', 'atlas-territories').attr('pointer-events', 'none');
+    const blobLine = d3.line().curve(d3.curveCatmullRomClosed.alpha(0.5));
+    const organicBlob = (cluster, padding, wobble, scale = 1) => {
+      const cx = x(cluster.centroid.x);
+      const cy = y(cluster.centroid.y);
+      const pts = cluster.layoutPoints.map(pt => [x(pt.layoutX) - cx, y(pt.layoutY) - cy]);
+      const steps = 30;
+      let radii = Array.from({ length: steps }, (_, k) => {
+        const ang = (k / steps) * Math.PI * 2;
+        const cos = Math.cos(ang);
+        const sin = Math.sin(ang);
+        let extent = 18;
+        pts.forEach(([dx, dy]) => {
+          const proj = dx * cos + dy * sin;
+          const perp = Math.abs(-dx * sin + dy * cos);
+          extent = Math.max(extent, proj - perp * 0.42);
+        });
+        return extent + padding + (stableUnit(`${cluster.id}:wob:${k}`) - 0.5) * wobble;
+      });
+      for (let pass = 0; pass < 2; pass++) {
+        radii = radii.map((r, k) => (radii[(k + steps - 1) % steps] + r * 2 + radii[(k + 1) % steps]) / 4);
+      }
+      return blobLine(radii.map((r, k) => {
+        const ang = (k / steps) * Math.PI * 2;
+        return [cx + Math.cos(ang) * r * scale, cy + Math.sin(ang) * r * scale];
+      }));
+    };
+    data.clusters.forEach((cluster, idx) => {
+      if (!cluster.isConstellation || cluster.layoutPoints.length < 2) return;
+      const cx = x(cluster.centroid.x);
+      const cy = y(cluster.centroid.y);
+      const maxDist = Math.max(
+        52,
+        ...cluster.layoutPoints.map(pt => Math.hypot(x(pt.layoutX) - cx, y(pt.layoutY) - cy))
+      );
+      territoryLayer.append('circle')
+        .attr('cx', cx).attr('cy', cy)
+        .attr('r', maxDist + 54)
+        .attr('fill', `url(#atlasNebula-${idx})`);
+      // edgeless haze: many overlapping soft glows that follow the constellation shape
+      const haze = defs.append('radialGradient')
+        .attr('id', `atlasHaze-${idx}`)
+        .attr('cx', '50%').attr('cy', '50%').attr('r', '50%');
+      [[0, 0.075], [0.3, 0.045], [0.6, 0.016], [0.82, 0.004], [1, 0]].forEach(([offset, opacity]) => {
+        haze.append('stop').attr('offset', `${offset * 100}%`).attr('stop-color', cluster.color).attr('stop-opacity', opacity);
+      });
+      const hazeSpots = [];
+      cluster.layoutPoints.forEach(pt => {
+        hazeSpots.push({ x: x(pt.layoutX), y: y(pt.layoutY), r: 46 + ideaDepthRatio(pt.idea) * 34, key: pt.id });
+      });
+      (cluster.edges || []).forEach(edge => {
+        hazeSpots.push({
+          x: (x(edge.source.layoutX) + x(edge.target.layoutX)) / 2,
+          y: (y(edge.source.layoutY) + y(edge.target.layoutY)) / 2,
+          r: 40,
+          key: `${edge.source.id}-${edge.target.id}`
+        });
+      });
+      hazeSpots.forEach(spot => {
+        const jx = (stableUnit(`${spot.key}:hx`) - 0.5) * 18;
+        const jy = (stableUnit(`${spot.key}:hy`) - 0.5) * 18;
+        territoryLayer.append('circle')
+          .attr('cx', spot.x + jx)
+          .attr('cy', spot.y + jy)
+          .attr('r', spot.r * (0.85 + stableUnit(`${spot.key}:hr`) * 0.4))
+          .attr('fill', `url(#atlasHaze-${idx})`);
+      });
+    });
+
+    // 4. Terra Incognita (Uncharted Regions)
     const semanticXRadius = (plot.right - plot.left) / 2;
     const semanticYRadius = (plot.bottom - plot.top) / 2;
     const terraLayer = svg.append('g');
@@ -816,30 +1343,49 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
       .attr('transform', region => `translate(${x(region.x)},${y(region.y)})`)
       .attr('cursor', 'pointer')
       .on('click', (_, region) => selectTerra(region.id));
+
     terraGroups.append('ellipse')
-      .attr('rx', region => Math.max(width > 620 ? 58 : 42, region.radius * semanticXRadius * 0.92))
-      .attr('ry', region => Math.max(width > 620 ? 48 : 36, region.radius * semanticYRadius * 0.92))
-      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.025)' : 'rgba(255,255,255,.008)')
-      .attr('stroke', region => region.id === selectedTerraId ? '#ff9440' : 'rgba(246,245,243,.2)')
-      .attr('stroke-width', region => region.id === selectedTerraId ? 1.3 : 1)
-      .attr('stroke-dasharray', '5,7');
+      .attr('class', 'atlas-terra-outer')
+      .attr('rx', region => Math.max(width > 620 ? 64 : 44, region.radius * semanticXRadius * 0.92))
+      .attr('ry', region => Math.max(width > 620 ? 50 : 36, region.radius * semanticYRadius * 0.92))
+      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.045)' : 'url(#atlasTerraHatch)')
+      .attr('stroke', region => region.id === selectedTerraId ? '#ff9440' : 'rgba(238,231,218,.24)')
+      .attr('stroke-width', region => region.id === selectedTerraId ? 1.35 : 0.95)
+      .attr('stroke-dasharray', '5,6');
+
+    terraGroups.append('ellipse')
+      .attr('rx', region => Math.max(width > 620 ? 48 : 32, region.radius * semanticXRadius * 0.74))
+      .attr('ry', region => Math.max(width > 620 ? 36 : 26, region.radius * semanticYRadius * 0.74))
+      .attr('fill', 'none')
+      .attr('stroke', region => region.id === selectedTerraId ? 'rgba(255,148,64,.35)' : 'rgba(238,231,218,.08)')
+      .attr('stroke-width', 0.7)
+      .attr('stroke-dasharray', '2,6');
+
+    terraGroups.append('path')
+      .attr('d', 'M-6,0 L6,0 M0,-6 L0,6')
+      .attr('transform', 'translate(0,-20)')
+      .attr('stroke', region => region.id === selectedTerraId ? 'rgba(255,148,64,.72)' : 'rgba(238,231,218,.22)')
+      .attr('stroke-width', 0.75);
+
     terraGroups.append('text')
-      .attr('y', -5)
+      .attr('y', -2)
       .attr('text-anchor', 'middle')
-      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.9)' : 'rgba(246,245,243,.25)')
+      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.95)' : 'rgba(246,245,243,.42)')
       .attr('font-family', 'Georgia, Noto Serif SC, serif')
-      .attr('font-size', width > 620 ? 12 : 10)
+      .attr('font-size', width > 620 ? 12.5 : 10.5)
       .attr('font-style', 'italic')
       .text('terra incognita');
+
     terraGroups.append('text')
-      .attr('y', 15)
+      .attr('y', 16)
       .attr('text-anchor', 'middle')
-      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.62)' : 'rgba(246,245,243,.18)')
+      .attr('fill', region => region.id === selectedTerraId ? 'rgba(255,148,64,.72)' : 'rgba(246,245,243,.26)')
       .attr('font-family', 'Space Mono, monospace')
       .attr('font-size', 8)
-      .attr('letter-spacing', '.12em')
-      .text(region => String(region.name || '').toUpperCase());
+      .attr('letter-spacing', '.14em')
+      .text((region, idx) => `0${idx + 1} · ${String(region.name || '').toUpperCase()}`);
 
+    // 5. Cross-Cluster Stardust Bridges
     if (!data.conceptPreview) {
       const bridgeLayer = svg.append('g').attr('class', 'atlas-bridges').attr('pointer-events', 'none');
       (data.bridges || []).forEach((bridge, bridgeIndex) => {
@@ -850,7 +1396,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         const dx = endX - startX;
         const dy = endY - startY;
         const length = Math.max(1, Math.hypot(dx, dy));
-        const bend = (stableUnit(`${bridge.left.id}:${bridge.right.id}:bend`) - 0.5) * 46;
+        const bend = (stableUnit(`${bridge.left.id}:${bridge.right.id}:bend`) - 0.5) * 52;
         const controlX = (startX + endX) / 2 - (dy / length) * bend;
         const controlY = (startY + endY) / 2 + (dx / length) * bend;
         const bridgeColor = d3.interpolateRgb(bridge.left.color, bridge.right.color)(0.5);
@@ -858,11 +1404,11 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           .attr('d', `M${startX},${startY} Q${controlX},${controlY} ${endX},${endY}`)
           .attr('fill', 'none')
           .attr('stroke', bridgeColor)
-          .attr('stroke-width', 0.55)
-          .attr('stroke-opacity', 0.11)
-          .attr('stroke-dasharray', '2,7');
-        const dust = Array.from({ length: 7 }, (_, index) => {
-          const tValue = (index + 1) / 8;
+          .attr('stroke-width', 0.7)
+          .attr('stroke-opacity', 0.18)
+          .attr('stroke-dasharray', '2,6');
+        const dust = Array.from({ length: 9 }, (_, index) => {
+          const tValue = (index + 1) / 10;
           const inverse = 1 - tValue;
           return {
             x: inverse * inverse * startX + 2 * inverse * tValue * controlX + tValue * tValue * endX,
@@ -876,15 +1422,46 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           .attr('class', `atlas-bridge-dust atlas-bridge-dust-${bridgeIndex}`)
           .attr('cx', point => point.x)
           .attr('cy', point => point.y)
-          .attr('r', point => 0.35 + point.seed * 0.65)
-          .attr('fill', point => d3.interpolateRgb(bridgeColor, '#eee9df')(point.seed * 0.32))
-          .attr('fill-opacity', point => 0.16 + point.seed * 0.28);
+          .attr('r', point => 0.45 + point.seed * 0.7)
+          .attr('fill', point => d3.interpolateRgb(bridgeColor, '#eee9df')(point.seed * 0.35))
+          .attr('fill-opacity', point => 0.22 + point.seed * 0.34);
       });
     }
 
+    // 6. Constellations, Secondary Chords, & Star Magnitude Hierarchy
     const clusterLayer = svg.append('g');
+    const allScreenPoints = data.points.map(pt => ({ x: x(pt.layoutX), y: y(pt.layoutY) }));
     const labelPlacements = [];
+
     data.clusters.forEach(cluster => {
+      if (!data.conceptPreview && cluster.layoutPoints.length >= 4) {
+        const edgeKeys = new Set(cluster.edges.map(e => [e.source.id, e.target.id].sort().join(':')));
+        const candidates = [];
+        for (let i = 0; i < cluster.layoutPoints.length; i++) {
+          for (let j = i + 1; j < cluster.layoutPoints.length; j++) {
+            const a = cluster.layoutPoints[i];
+            const b = cluster.layoutPoints[j];
+            const key = [a.id, b.id].sort().join(':');
+            if (edgeKeys.has(key)) continue;
+            const d = Math.hypot(x(a.layoutX) - x(b.layoutX), y(a.layoutY) - y(b.layoutY));
+            if (d > 26 && d < 165) candidates.push({ source: a, target: b, d });
+          }
+        }
+        candidates.sort((a, b) => a.d - b.d);
+        clusterLayer.append('g')
+          .selectAll('line')
+          .data(candidates.slice(0, Math.min(2, Math.floor(cluster.layoutPoints.length / 3))))
+          .join('line')
+          .attr('x1', edge => x(edge.source.layoutX))
+          .attr('y1', edge => y(edge.source.layoutY))
+          .attr('x2', edge => x(edge.target.layoutX))
+          .attr('y2', edge => y(edge.target.layoutY))
+          .attr('stroke', cluster.color)
+          .attr('stroke-width', 0.55)
+          .attr('stroke-opacity', 0.14)
+          .attr('stroke-dasharray', '2,4');
+      }
+
       clusterLayer.append('g')
         .selectAll('line')
         .data(cluster.edges)
@@ -895,31 +1472,41 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .attr('y2', edge => y(edge.target.layoutY))
         .attr('stroke', edge => d3.interpolateRgb(
           cluster.color,
-          '#eee9df'
-        )(stableUnit(`${edge.source.id}:${edge.target.id}:edge`) * 0.24))
+          '#f3eee5'
+        )(stableUnit(`${edge.source.id}:${edge.target.id}:edge`) * 0.28))
         .attr('class', data.conceptPreview ? 'atlas-concept-edge' : null)
-        .attr('stroke-width', edge => 0.55 + ((ideaDepthRatio(edge.source.idea) + ideaDepthRatio(edge.target.idea)) / 2) * 0.85)
+        .attr('stroke-width', edge => 0.7 + ((ideaDepthRatio(edge.source.idea) + ideaDepthRatio(edge.target.idea)) / 2) * 0.95)
         .attr('stroke-linecap', 'round')
-        .attr('stroke-opacity', edge => 0.12 + ((ideaDepthRatio(edge.source.idea) + ideaDepthRatio(edge.target.idea)) / 2) * 0.38);
+        .attr('stroke-opacity', edge => 0.24 + ((ideaDepthRatio(edge.source.idea) + ideaDepthRatio(edge.target.idea)) / 2) * 0.4);
 
-      const starRadius = point => 1.1 + Math.pow(ideaDepthRatio(point.idea), 0.92) * 3.5;
+      const starRadius = point => 1.55 + Math.pow(ideaDepthRatio(point.idea), 0.88) * 3.55;
       const starColor = point => {
         const depth = ideaDepthRatio(point.idea);
         const color = d3.hsl(cluster.color);
         const variation = stableUnit(`${point.id}:tone`);
-        color.h += (variation - 0.5) * 22;
-        color.s = Math.max(0.04, Math.min(1, 0.06 + depth * 0.84 + (variation - 0.5) * 0.18));
-        color.l = Math.max(0.3, Math.min(0.76, 0.39 + depth * 0.21 + variation * 0.09));
+        color.h += (variation - 0.5) * 18;
+        color.s = Math.max(0.08, Math.min(1, 0.14 + depth * 0.8 + (variation - 0.5) * 0.16));
+        color.l = Math.max(0.38, Math.min(0.82, 0.44 + depth * 0.22 + variation * 0.08));
         const synthesis = point.idea.type === 'supernova'
-          ? 0.82
-          : Math.min(0.76, Math.pow(ideaSynthesisRatio(point.idea), 1.25) * 0.58
-            + Math.max(0, variation - 0.82) * 0.72);
-        return d3.interpolateRgb(color.formatHex(), '#f3eee5')(synthesis);
+          ? 0.78
+          : Math.min(0.72, Math.pow(ideaSynthesisRatio(point.idea), 1.25) * 0.54
+            + Math.max(0, variation - 0.82) * 0.65);
+        return d3.interpolateRgb(color.formatHex(), '#f7f3eb')(synthesis);
       };
       const starOpacity = point => {
         const depth = ideaDepthRatio(point.idea);
-        return Math.min(1, 0.26 + depth * 0.7 + (ideaRecency(point.idea) - 0.4) * 0.06);
+        return Math.min(1, (cluster.isConstellation ? 0.55 : 0.4) + depth * 0.5 + (ideaRecency(point.idea) - 0.4) * 0.06);
       };
+
+      let anchorStarId = null;
+      let maxDepth = -1;
+      cluster.layoutPoints.forEach(pt => {
+        const d = ideaDepthRatio(pt.idea);
+        if (d > maxDepth) {
+          maxDepth = d;
+          anchorStarId = pt.id;
+        }
+      });
 
       if (!data.conceptPreview) {
         const satellites = cluster.layoutPoints.flatMap(point => {
@@ -933,14 +1520,14 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           }));
           return [...nodes, ...branches].slice(0, 8).map((fragment, index) => {
             const angle = stableUnit(`${point.id}:${fragment.key}:angle`) * Math.PI * 2;
-            const orbit = 7 + stableUnit(`${point.id}:${fragment.key}:orbit`) * (12 + index * 0.8);
+            const orbit = 8 + stableUnit(`${point.id}:${fragment.key}:orbit`) * (13 + index * 0.85);
             const tone = stableUnit(`${point.id}:${fragment.key}:tone`);
             return {
               point,
               fragment,
               x: x(point.layoutX) + Math.cos(angle) * orbit,
               y: y(point.layoutY) + Math.sin(angle) * orbit,
-              radius: 0.35 + tone * 0.72,
+              radius: 0.42 + tone * 0.72,
               tone
             };
           });
@@ -957,9 +1544,43 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           .attr('fill', satellite => d3.interpolateRgb(
             starColor(satellite.point),
             '#eee9df'
-          )(0.05 + satellite.tone * 0.28))
-          .attr('fill-opacity', satellite => 0.2 + ideaDepthRatio(satellite.point.idea) * 0.34 + satellite.tone * 0.18);
+          )(0.08 + satellite.tone * 0.3))
+          .attr('fill-opacity', satellite => 0.24 + ideaDepthRatio(satellite.point.idea) * 0.34 + satellite.tone * 0.16);
       }
+
+      const flareLayer = clusterLayer.append('g').attr('class', 'atlas-star-flare').attr('pointer-events', 'none');
+      cluster.layoutPoints.forEach(pt => {
+        const depth = ideaDepthRatio(pt.idea);
+        const px = x(pt.layoutX);
+        const py = y(pt.layoutY);
+        const r = starRadius(pt);
+        const col = starColor(pt);
+        const isAnchor = pt.id === anchorStarId || pt.idea.type === 'supernova';
+
+        if (depth >= 0.35 || isAnchor) {
+          flareLayer.append('circle')
+            .attr('cx', px).attr('cy', py)
+            .attr('r', r + (isAnchor ? 6.5 : 4))
+            .attr('fill', col)
+            .attr('fill-opacity', isAnchor ? 0.12 : 0.075);
+        }
+        if (isAnchor && !data.conceptPreview) {
+          const arm = r + 7.5;
+          flareLayer.append('circle')
+            .attr('cx', px).attr('cy', py)
+            .attr('r', r + 4.2)
+            .attr('fill', 'none')
+            .attr('stroke', col)
+            .attr('stroke-opacity', 0.32)
+            .attr('stroke-width', 0.65);
+          flareLayer.append('path')
+            .attr('d', `M${px - arm},${py} L${px + arm},${py} M${px},${py - arm} L${px},${py + arm}`)
+            .attr('stroke', '#f7f3eb')
+            .attr('stroke-opacity', 0.42)
+            .attr('stroke-width', 0.65)
+            .attr('stroke-linecap', 'round');
+        }
+      });
 
       const points = clusterLayer.append('g')
         .selectAll('circle')
@@ -971,17 +1592,18 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .attr('r', starRadius)
         .attr('fill', starColor)
         .attr('fill-opacity', starOpacity)
+        .attr('filter', point => (ideaDepthRatio(point.idea) >= 0.5 || point.idea.type === 'supernova') ? 'url(#atlasStarGlow)' : null)
         .attr('stroke', point => point.idea.type === 'supernova'
-          ? '#d9f4ff'
-          : d3.interpolateRgb('#767879', cluster.color)(ideaDepthRatio(point.idea) * 0.58))
-        .attr('stroke-width', point => point.idea.type === 'supernova' ? 1 : 0.25 + ideaDepthRatio(point.idea) * 0.45)
+          ? '#e6f6ff'
+          : d3.interpolateRgb('#767879', cluster.color)(ideaDepthRatio(point.idea) * 0.62))
+        .attr('stroke-width', point => point.idea.type === 'supernova' ? 1 : 0.3 + ideaDepthRatio(point.idea) * 0.45)
         .classed('atlas-concept-point', Boolean(data.conceptPreview))
         .attr('cursor', 'pointer')
         .on('mouseenter', (event, point) => showAtlasTooltip(event, point))
         .on('mousemove', (event, point) => showAtlasTooltip(event, point))
         .on('mouseleave', hideAtlasTooltip)
         .on('click', (_, point) => {
-          if (!data.conceptPreview) selectIdea(point.idea.id);
+          if (!data.conceptPreview && !data.simulatedDemo) selectIdea(point.idea.id);
         });
       points.append('title').text(point => point.idea.name);
 
@@ -992,7 +1614,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .attr('class', 'atlas-star-hit')
         .attr('cx', point => x(point.layoutX))
         .attr('cy', point => y(point.layoutY))
-        .attr('r', point => Math.max(8, starRadius(point) + 4))
+        .attr('r', point => Math.max(9, starRadius(point) + 4))
         .attr('fill', 'transparent')
         .attr('pointer-events', 'all')
         .attr('cursor', 'pointer')
@@ -1000,49 +1622,149 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .on('mousemove', (event, point) => showAtlasTooltip(event, point))
         .on('mouseleave', hideAtlasTooltip)
         .on('click', (_, point) => {
-          if (!data.conceptPreview) selectIdea(point.idea.id);
+          if (!data.conceptPreview && !data.simulatedDemo) selectIdea(point.idea.id);
         })
         .append('title')
         .text(point => point.idea.name);
 
       if (!cluster.isConstellation) return;
+      const pointXs = cluster.layoutPoints.map(point => x(point.layoutX));
       const pointYs = cluster.layoutPoints.map(point => y(point.layoutY));
-      const labelAbove = cluster.centroid.y > 0.05;
-      let labelX = Math.max(plot.left + 88, Math.min(plot.right - 88, x(cluster.centroid.x)));
-      let labelY = labelAbove
-        ? Math.max(plot.top + 26, Math.min(...pointYs) - 24)
-        : Math.min(plot.bottom - 34, Math.max(...pointYs) + 34);
-      labelPlacements.forEach(previous => {
-        if (Math.abs(labelX - previous.x) >= 168 || Math.abs(labelY - previous.y) >= 38) return;
-        labelY += labelAbove ? -42 : 42;
-        labelY = Math.max(plot.top + 24, Math.min(plot.bottom - 36, labelY));
-        if (Math.abs(labelY - previous.y) < 38) {
-          labelX += labelX >= previous.x ? 54 : -54;
-          labelX = Math.max(plot.left + 76, Math.min(plot.right - 76, labelX));
-        }
-      });
-      labelPlacements.push({ x: labelX, y: labelY });
-      svg.append('text')
-        .attr('x', labelX)
-        .attr('y', labelY)
+      const minY = Math.min(...pointYs);
+      const maxY = Math.max(...pointYs);
+      const avgX = Math.max(plot.left + 84, Math.min(plot.right - 84, x(cluster.centroid.x)));
+
+      const candidates = [
+        { x: avgX, y: Math.max(plot.top + 18, minY - 30) },
+        { x: avgX, y: Math.min(plot.bottom - 26, maxY + 32) },
+        { x: Math.max(plot.left + 84, Math.min(...pointXs) - 42), y: (minY + maxY) / 2 },
+        { x: Math.min(plot.right - 84, Math.max(...pointXs) + 42), y: (minY + maxY) / 2 },
+        { x: Math.max(plot.left + 84, avgX - 64), y: Math.max(plot.top + 18, minY - 26) },
+        { x: Math.min(plot.right - 84, avgX + 64), y: Math.max(plot.top + 18, minY - 26) },
+        { x: Math.max(plot.left + 84, avgX - 64), y: Math.min(plot.bottom - 26, maxY + 30) },
+        { x: Math.min(plot.right - 84, avgX + 64), y: Math.min(plot.bottom - 26, maxY + 30) }
+      ];
+
+      const scoreCandidate = cand => {
+        let penalty = 0;
+        allScreenPoints.forEach(pt => {
+          const dx = Math.abs(cand.x - pt.x);
+          const dy = Math.abs((cand.y + 6) - pt.y);
+          if (dx < 84 && dy < 24) penalty += (84 - dx) + (24 - dy) * 3;
+        });
+        labelPlacements.forEach(prev => {
+          const dx = Math.abs(cand.x - prev.x);
+          const dy = Math.abs(cand.y - prev.y);
+          if (dx < 176 && dy < 44) penalty += 320;
+        });
+        (data.terraRegions || []).forEach(region => {
+          const rx = Math.max(width > 620 ? 64 : 44, region.radius * semanticXRadius * 0.92);
+          const ry = Math.max(width > 620 ? 50 : 36, region.radius * semanticYRadius * 0.92);
+          const dx = Math.abs(cand.x - x(region.x));
+          const dy = Math.abs((cand.y + 6) - y(region.y));
+          if (dx < rx + 78 && dy < ry + 24) penalty += 460;
+        });
+        if (Math.abs(cand.y - centerY) < 26) penalty += 95;
+        return penalty;
+      };
+
+      candidates.sort((a, b) => scoreCandidate(a) - scoreCandidate(b));
+      const best = candidates[0];
+      labelPlacements.push(best);
+
+      const labelGroup = svg.append('g').attr('pointer-events', 'none');
+      labelGroup.append('text')
+        .attr('x', best.x)
+        .attr('y', best.y)
         .attr('text-anchor', 'middle')
         .attr('fill', cluster.color)
-        .attr('fill-opacity', 0.86)
+        .attr('fill-opacity', 0.92)
         .attr('font-family', 'Georgia, Noto Serif SC, serif')
-        .attr('font-size', cluster.points.length > 2 ? 15 : 13)
+        .attr('font-size', cluster.points.length > 3 ? 15.5 : 13.5)
         .attr('font-style', 'italic')
         .text(cluster.name);
-      svg.append('text')
-        .attr('x', labelX)
-        .attr('y', labelY + 17)
+
+      labelGroup.append('text')
+        .attr('x', best.x)
+        .attr('y', best.y + 16)
         .attr('text-anchor', 'middle')
-        .attr('fill', 'rgba(246,245,243,.27)')
+        .attr('fill', 'rgba(246,245,243,.38)')
         .attr('font-family', 'Space Mono, monospace')
         .attr('font-size', 8.5)
         .attr('letter-spacing', '.13em')
         .text(`${cluster.points.length} STARS · SINCE ${monthLabel(cluster.firstTimestamp)}`);
     });
 
+    // 7. Annual Scroll Timeline Ribbon (JAN — DEC) & Span Stamp
+    if (!data.conceptPreview && width > 640) {
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      const monthCounts = new Array(12).fill(0);
+      data.points.forEach(pt => {
+        const d = new Date(Number(pt.idea.createdAt || pt.idea.updatedAt || Date.now()));
+        if (!Number.isNaN(d.getTime())) monthCounts[d.getMonth()] += 1;
+      });
+      const maxMonthCount = Math.max(1, ...monthCounts);
+      const ribbonWidth = Math.min(460, Math.max(260, (plot.right - plot.left) * 0.52));
+      const ribbonStart = centerX - ribbonWidth / 2;
+      const ribbonY = height - 26;
+      const ribbon = svg.append('g').attr('class', 'atlas-year-ribbon').attr('pointer-events', 'none');
+
+      ribbon.append('line')
+        .attr('x1', ribbonStart)
+        .attr('x2', ribbonStart + ribbonWidth)
+        .attr('y1', ribbonY)
+        .attr('y2', ribbonY)
+        .attr('stroke', 'rgba(238,231,218,.11)')
+        .attr('stroke-width', 0.8);
+
+      months.forEach((label, mIdx) => {
+        const mx = ribbonStart + (mIdx / 11) * ribbonWidth;
+        const count = monthCounts[mIdx];
+        const intensity = count / maxMonthCount;
+        const tickH = count > 0 ? 4 + intensity * 7 : 2.5;
+        ribbon.append('line')
+          .attr('x1', mx).attr('x2', mx)
+          .attr('y1', ribbonY - tickH)
+          .attr('y2', ribbonY)
+          .attr('stroke', count > 0 ? `rgba(244,196,134,${(0.35 + intensity * 0.55).toFixed(2)})` : 'rgba(238,231,218,.14)')
+          .attr('stroke-width', count > 0 ? 1.3 : 0.75)
+          .attr('stroke-linecap', 'round');
+        if (count > 0) {
+          ribbon.append('circle')
+            .attr('cx', mx)
+            .attr('cy', ribbonY - tickH - 2.5)
+            .attr('r', 1.1 + intensity * 0.9)
+            .attr('fill', '#f4c486')
+            .attr('fill-opacity', 0.45 + intensity * 0.45);
+        }
+        if (mIdx % 2 === 0 || mIdx === 11) {
+          ribbon.append('text')
+            .attr('x', mx)
+            .attr('y', ribbonY + 11)
+            .attr('text-anchor', 'middle')
+            .attr('fill', count > 0 ? 'rgba(246,245,243,.38)' : 'rgba(246,245,243,.18)')
+            .attr('font-family', 'Space Mono, monospace')
+            .attr('font-size', 7.5)
+            .attr('letter-spacing', '.1em')
+            .text(label);
+        }
+      });
+
+      const quadrants = new Set(data.points.map(pt => `${pt.x >= 0 ? 'E' : 'W'}${pt.y >= 0 ? 'N' : 'S'}`));
+      const stampX = width - reservePanel - 32;
+      if (stampX > ribbonStart + ribbonWidth + 90) {
+        svg.append('text')
+          .attr('x', stampX)
+          .attr('y', ribbonY + 4)
+          .attr('text-anchor', 'end')
+          .attr('fill', 'rgba(246,245,243,.28)')
+          .attr('font-family', 'Space Mono, monospace')
+          .attr('font-size', 8.5)
+          .attr('letter-spacing', '.12em')
+          .attr('pointer-events', 'none')
+          .text(t(`已覆 ${quadrants.size}/4 象限 · ${new Date().getFullYear()}`, `SPAN ${quadrants.size}/4 QUADRANTS · ${new Date().getFullYear()}`));
+      }
+    }
   }
 
   function renderExpedition(region) {
@@ -1078,7 +1800,29 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     if (atlasData && isActive()) renderAtlasSvg(atlasData);
   }
 
+  function refreshLanguage() {
+    const titleEl = document.querySelector('#atlasView .atlas-heading-title');
+    if (titleEl) {
+      titleEl.textContent = currentLanguage === 'en'
+        ? "Put the year's thoughts back where they belong"
+        : '把这一年的念头，放回它们真正的位置';
+    }
+    ensureDemoToggle();
+    if (atlasDemoActive) atlasData = buildSimulatedYearAtlasData();
+    if (atlasData && isActive()) {
+      updateAtlasMeta(atlasData);
+      renderAtlasSvg(atlasData);
+      renderExpedition(atlasData.terraRegions.find(region => region.id === selectedTerraId));
+    }
+  }
+
   function updateAtlasMeta(data) {
+    const titleEl = document.querySelector('#atlasView .atlas-heading-title');
+    if (titleEl) {
+      titleEl.textContent = currentLanguage === 'en'
+        ? "Put the year's thoughts back where they belong"
+        : '把这一年的念头，放回它们真正的位置';
+    }
     const meta = document.getElementById('atlasHeadingMeta');
     const subtitle = document.getElementById('universeSubtitle');
     const constellationCount = data.clusters.filter(cluster => cluster.isConstellation).length;
@@ -1101,6 +1845,14 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
   async function renderAtlas(force = false) {
     updateModeChrome();
     if (!isActive()) return;
+    if (atlasDemoActive) {
+      atlasData = buildSimulatedYearAtlasData();
+      setAtlasLoading('', false);
+      updateAtlasMeta(atlasData);
+      renderAtlasSvg(atlasData);
+      renderExpedition(atlasData.terraRegions.find(region => region.id === selectedTerraId));
+      return atlasData;
+    }
     if (atlasGuideActive) {
       atlasData = buildConceptAtlasData(atlasGuidePhase || 1);
       setAtlasLoading('', false);
@@ -1166,6 +1918,9 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     getSemanticContext,
     getMode,
     goToGuidePhase,
+    refreshLanguage,
+    setDemo,
+    toggleDemo,
     invalidate,
     isActive,
     render: renderAtlas,

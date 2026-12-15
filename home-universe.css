@@ -216,3 +216,185 @@
   .home-wires path.active,.home-spark::after { animation:none; }
   #noSel .quick-capture-container { animation:none; }
 }
+
+/* ── Home horizon: a faint, edge-on World Window galaxy ── */
+.home-portal-canvas {
+  position:absolute;
+  inset:0;
+  z-index:3;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+
+/* ── Daily letter ── */
+.home-letter {
+  position:absolute;
+  left:50%;
+  top:100%;
+  margin-top:30px;
+  width:min(360px,100%);
+  transform:translateX(-50%);
+  text-align:left;
+}
+.home-letter-seal {
+  position:relative;
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:10px 16px 10px 10px;
+  border:1px solid rgba(238,231,218,.08);
+  border-radius:12px;
+  background:linear-gradient(180deg,rgba(28,27,30,.72),rgba(20,20,23,.72));
+  backdrop-filter:blur(6px);
+  color:inherit;
+  cursor:pointer;
+  transition:border-color .3s,background .3s,transform .3s;
+}
+.home-letter-seal:hover,
+.home-letter.open .home-letter-seal {
+  border-color:rgba(127,220,240,.24);
+  background:linear-gradient(180deg,rgba(30,31,35,.86),rgba(22,23,27,.86));
+}
+.home-letter-seal:focus-visible { outline:1px solid rgba(127,220,240,.5); outline-offset:2px; }
+.home-letter-stamp {
+  flex:0 0 40px;
+  height:40px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border:1px dashed rgba(127,220,240,.38);
+  border-radius:50%;
+  color:rgba(170,236,250,.86);
+  transform:rotate(-8deg);
+}
+.home-letter-stamp b { font:600 14px/1 var(--font-serif,'Noto Serif SC',serif); }
+.home-letter-stamp i { margin-top:2px; font:normal 500 7px/1 var(--font-mono,'Space Mono',monospace); letter-spacing:.14em; opacity:.8; }
+.home-letter-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.home-letter-kicker {
+  color:rgba(127,220,240,.6);
+  font:500 8.5px/1 var(--font-mono,'Space Mono',monospace);
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.home-letter-line {
+  color:rgba(243,239,231,.74);
+  font:500 13px/1.4 var(--font-serif,'Noto Serif SC',serif);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.home-letter-dot {
+  flex:0 0 7px;
+  height:7px;
+  border-radius:50%;
+  background:#7fdcf0;
+  box-shadow:0 0 10px rgba(127,220,240,.7);
+  animation:homeLetterBreath 2.8s ease-in-out infinite;
+}
+@keyframes homeLetterBreath { 0%,100%{opacity:.35;transform:scale(.8)} 50%{opacity:1;transform:scale(1.1)} }
+.home-letter.is-read .home-letter-dot { display:none; }
+.home-letter.is-read .home-letter-stamp { border-color:rgba(238,231,218,.18); color:rgba(238,231,218,.5); }
+.home-letter.is-read .home-letter-kicker { color:rgba(238,231,218,.32); }
+.home-letter.is-read .home-letter-line { color:rgba(243,239,231,.48); }
+
+.home-letter-body {
+  max-height:0;
+  overflow:hidden;
+  opacity:0;
+  padding:0 16px;
+  margin-top:0;
+  border-radius:0 0 12px 12px;
+  background:rgba(18,18,21,.78);
+  backdrop-filter:blur(6px);
+  transition:max-height .45s cubic-bezier(.2,.8,.2,1),opacity .3s,padding .45s,margin .45s;
+}
+.home-letter.open .home-letter-body {
+  max-height:220px;
+  opacity:1;
+  padding:14px 16px 15px;
+  margin-top:-6px;
+  border:1px solid rgba(127,220,240,.14);
+  border-top:0;
+}
+.home-letter-body p {
+  margin:0;
+  color:rgba(243,239,231,.62);
+  font:400 12px/1.7 var(--font-serif,'Noto Serif SC',serif);
+}
+.home-letter-open {
+  margin-top:12px;
+  padding:7px 13px;
+  border:1px solid rgba(242,169,59,.36);
+  border-radius:999px;
+  background:rgba(242,169,59,.1);
+  color:#f4c486;
+  font:500 10.5px/1 var(--font-mono,'Space Mono',monospace);
+  letter-spacing:.06em;
+  cursor:pointer;
+  transition:background .2s,border-color .2s,color .2s;
+}
+.home-letter-open:hover { background:rgba(242,169,59,.2); border-color:rgba(242,169,59,.6); color:#ffd9a3; }
+
+/* the dive: the rest of the home quietly steps back */
+#noSel .quick-capture-container,
+#noSel .home-planets,
+#noSel .home-wires,
+#noSel .home-stars { transition:opacity .7s ease,filter .7s ease; }
+#noSel.is-diving .quick-capture-container {
+  opacity:0;
+  filter:blur(6px);
+  transform:translate(-50%,-50%) scale(.94);
+  transition:opacity .6s ease,filter .6s ease,transform .9s cubic-bezier(.5,0,.8,.4);
+}
+#noSel.is-diving .home-planets,
+#noSel.is-diving .home-wires,
+#noSel.is-diving .home-stars { opacity:0; pointer-events:none; transition:opacity .4s ease; }
+.home-dive-veil {
+  position:absolute;
+  inset:0;
+  z-index:30;
+  pointer-events:none;
+  opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,236,210,.16),#030305 40%);
+  transition:opacity .55s ease;
+}
+.home-dive-veil.on { opacity:1; }
+
+@media (max-width:768px) {
+  .home-letter { margin-top:22px; }
+  .home-letter-line { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .home-letter-dot { animation:none; }
+}
+
+/* ── Sound toggle (sidebar footer) ── */
+.bottom-actions { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; }
+.sound-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  height:26px;
+  padding:0 9px;
+  border:1px solid rgba(238,231,218,.1);
+  border-radius:999px;
+  background:transparent;
+  color:rgba(244,196,134,.8);
+  cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.sound-toggle:hover { border-color:rgba(244,196,134,.35); background:rgba(244,196,134,.06); }
+.sound-toggle:focus-visible { outline:1px solid rgba(244,196,134,.5); outline-offset:2px; }
+.sound-glyph { font-size:11px; line-height:1; }
+.sound-bars { display:inline-flex; align-items:flex-end; gap:2px; height:9px; }
+.sound-bars i { width:2px; border-radius:1px; background:currentColor; animation:soundBar 1.6s ease-in-out infinite; }
+.sound-bars i:nth-child(1) { height:4px; animation-delay:-.4s; }
+.sound-bars i:nth-child(2) { height:8px; animation-delay:-.9s; }
+.sound-bars i:nth-child(3) { height:6px; animation-delay:-.2s; }
+@keyframes soundBar { 0%,100% { transform:scaleY(.45); } 50% { transform:scaleY(1); } }
+.sound-toggle.off { color:rgba(238,231,218,.32); }
+.sound-toggle.off .sound-bars i { animation:none; transform:scaleY(.3); }
+@media (prefers-reduced-motion:reduce) { .sound-bars i { animation:none; } }

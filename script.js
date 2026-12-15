@@ -127,7 +127,11 @@ let graphFilter = 'all';
 let graphQuery = '';
 let universeLabelFetchPending = false;
 let cardGenerating = false;
-let currentLanguage = localStorage.getItem('drawer_language') || 'zh';
+const _urlLang = new URLSearchParams(window.location.search).get('lang');
+let currentLanguage = (_urlLang === 'en' || _urlLang === 'zh')
+  ? _urlLang
+  : (localStorage.getItem('drawer_language') || 'zh');
+window.currentLanguage = currentLanguage;
 
 const CONCEPT_UNIVERSE_DISMISSED_KEY = 'drawer_concept_universe_dismissed_v1';
 const CARD_BIRTH_SEEN_KEY = 'drawer_card_birth_seen_v1';
@@ -737,6 +741,7 @@ function startCaptureQuestionRotation() {
 }
 
 function applyLanguage() {
+  window.currentLanguage = currentLanguage;
   document.documentElement.lang = currentLanguage === 'en' ? 'en' : 'zh-CN';
   document.body?.classList.toggle('language-en', currentLanguage === 'en');
   document.title = t('抽屉 Drawer - 捕捉你的灵感', 'Drawer — Capture what is forming');
@@ -764,6 +769,9 @@ function applyLanguage() {
   translateSubtree(document.body);
   refreshIconLabels();
   window.DrawerWorldWindow?.refreshLanguage();
+  window.DrawerAtlasView?.refreshLanguage?.();
+  window.DrawerHomePortal?.refreshText?.();
+  window.DrawerSound?.refreshToggle?.();
   refreshCaptureGreeting();
   startCaptureQuestionRotation();
 }
@@ -1667,6 +1675,23 @@ function finishConceptUniverseTour() {
   setTimeout(() => document.getElementById('quickCaptureInput')?.focus(), 120);
 }
 
+function showWorldWindowFromHome() {
+  setCardPageScroll(false);
+  currentId = null;
+  const noSel = document.getElementById('noSel');
+  if (noSel) noSel.style.display = 'none';
+  const v = document.getElementById('ideaView');
+  if (v) v.style.display = 'none';
+  const u = document.getElementById('universeView');
+  if (u) u.style.display = 'flex';
+  document.getElementById('universeSidebarBtn')?.classList.add('active');
+  renderList();
+  const panel = document.getElementById('listPanel');
+  if (panel && panel.classList.contains('open')) toggleSidebar();
+  closeUniverseInspector();
+  if (window.DrawerAtlasView) window.DrawerAtlasView.switchMode('world');
+}
+
 function showUniverse() {
   setCardPageScroll(false);
   const launchConceptTour = shouldOfferConceptUniverse();
@@ -2534,6 +2559,7 @@ function renderUniverse(options = {}) {
     .on('mouseenter', function(e, d) {
       d3.select(this).select('text').attr('opacity', 1);
       tip.classList.remove('show');
+      window.DrawerSound?.play('sparkle');
       showUniverseNodePreview(e, d);
     })
     .on('mouseleave', function(e, d) {
@@ -3142,6 +3168,7 @@ function renderHomePlanets() {
       <span class="home-planet-label">${esc(idea.name)}</span>
     </button>`;
   }).join('');
+  window.DrawerHomePortal?.refreshText();
 }
 
 function renderList() {

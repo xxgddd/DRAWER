@@ -306,8 +306,8 @@
 
   function refreshLanguage() {
     const copy = {
-      worldWindowTitle: 'World Window',
-      worldTerraSubtitle: t('SHORELINE · 认知边界', 'SHORELINE · EDGE OF MIND'),
+      worldWindowTitle: t('世界之窗', 'World Window'),
+      worldTerraSubtitle: t('认知边界', 'SHORELINE'),
       worldEmptyTitle: t('先在抽屉里留下一颗星', 'Leave one star in the drawer first'),
       worldEmptyBody: t('世界之窗会从你的边疆向外寻找今天的灯塔。', 'World Window looks outward from your frontier for today’s lighthouses.'),
       worldCollisionLabel: t('交叉后出现的新方向', 'A NEW DIRECTION FROM THE CROSSING'),
@@ -315,28 +315,47 @@
       worldCaptureBtn: t('收藏为种子', 'Save as a seed'),
       worldCollideBtn: t('和旧点子交叉', 'Cross with an old idea'),
       worldIgnoreBtn: t('忽略', 'Ignore'),
-      worldNudgeKicker: "TODAY'S NUDGE",
-      worldNudgeTitle: 'One small move for today',
-      worldLegendKnown: t('YOUR STARS · 你的星', 'YOUR STARS'),
-      worldLegendExternal: t("TODAY'S LIGHTS · 灯塔", "TODAY'S LIGHTS")
+      worldNudgeKicker: t('今日微动', "TODAY'S NUDGE"),
+      worldNudgeTitle: t('今天可以迈出的一小步', 'One small move for today'),
+      worldLegendKnown: t('你的星', 'YOUR STARS'),
+      worldLegendExternal: t('今日灯塔', "TODAY'S LIGHTS"),
+      worldSkipHint: t('点击跳过', 'CLICK TO SKIP')
     };
     Object.entries(copy).forEach(([id, value]) => {
       const element = document.getElementById(id);
       if (element) element.textContent = value;
     });
+    const veilTitle = document.querySelector('#worldVeil .world-veil-title');
+    if (veilTitle) veilTitle.textContent = t('世界寄来了回信。', 'The world wrote back.');
+    const veilSub = document.querySelector('#worldVeil .world-veil-zh');
+    if (veilSub) veilSub.textContent = t('今天，世界从你认知的边缘外，寄来了几封信。', 'Today, a few letters arrived from beyond the edge of what you know.');
+    const veilDate = document.getElementById('worldVeilDate');
+    if (veilDate) veilDate.textContent = dateLabel();
+    const whyHeading = document.querySelector('#worldLetterCard .l-section h4');
+    if (whyHeading) whyHeading.textContent = t('它为何找到你', 'WHY IT FOUND YOU');
+    const expandMore = document.querySelector('#worldLetterExpandBtn .more');
+    if (expandMore) expandMore.textContent = t('展开全部', 'More');
+    const expandLess = document.querySelector('#worldLetterExpandBtn .less');
+    if (expandLess) expandLess.textContent = t('收起', 'Less');
+    const openIdeaSpan = document.querySelector('#worldOpenIdeaBtn span');
+    if (openIdeaSpan) openIdeaSpan.textContent = t('在抽屉中打开', 'Open in Drawer');
     const nudgeButton = document.getElementById('worldNudgeButton');
     if (nudgeButton) nudgeButton.innerHTML = `<span>${t('打开今天的第一盏灯塔', 'Open today’s first lighthouse')}</span> <span>↗</span>`;
     const closeButton = document.getElementById('worldLetterCloseBtn');
     if (closeButton) closeButton.setAttribute('aria-label', t('关闭', 'Close'));
     const svg = document.getElementById('worldWindowSvg');
     if (svg) svg.setAttribute('aria-label', t('世界之窗：你的已知内海与今日外部灯塔', 'World Window: your known sea and today’s outside lighthouses'));
-    document.getElementById('worldWindowDate').textContent = dateLabel();
+    const dateEl = document.getElementById('worldWindowDate');
+    if (dateEl) dateEl.textContent = dateLabel();
     updateCoordinate(selectedLight());
     updateSummary();
     updateDailyNudge();
-    if (worldData && isActive()) {
-      renderSvg();
-      renderLetter(selectedLight());
+    if (worldData) {
+      window.DrawerWorldGalaxy3D?.setWorldData?.(worldData);
+      if (isActive()) {
+        renderSvg();
+        renderLetter(selectedLight());
+      }
     }
   }
 
