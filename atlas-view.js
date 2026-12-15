@@ -721,12 +721,12 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         color: '#5fc9cf',
         stars: [
           { id: 'd-pm-1', name: '安静的软件应该像一件乐器', en: 'Quiet software should feel like an instrument', core: '不是替你决定下一步，而是把你的注意力稳稳接住。', coreEn: 'Not deciding your next move, but holding your attention steadily.', x: -0.86, y: 0.34, m: 1, d: 14, turns: 6, nodes: 6, branches: 3, supernova: true },
-          { id: 'd-pm-2', name: '把语音备忘录当成未烧制的陶土', en: 'Voice notes as unfired clay', core: '刚说出口的句子最诚实，不需要一上来就整理成提纲。', coreEn: 'Spoken fragments are most honest before they are forced into outlines.', x: -0.74, y: 0.51, m: 2, d: 19, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-pm-2', name: '把语音备忘录当成未烧制的陶土', en: 'Voice notes as unfired clay', core: '刚说出口的句子最诚实，不需要一上来就整理成提纲。', coreEn: 'Spoken fragments are most honest before they are forced into outlines.', x: -0.74, y: 0.51, m: 3, d: 19, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-pm-3', name: '排版节奏决定思考的呼吸速度', en: 'Typography as emotional pacing', core: '行距和衬线字能让一个人慢半拍再回答自己。', coreEn: 'Leading and serif rhythm let you pause half a beat before answering yourself.', x: -0.64, y: 0.39, m: 4, d: 8, turns: 5, nodes: 5, branches: 2 },
-          { id: 'd-pm-4', name: '本地优先的私人思维抽屉', en: 'Local-first personal archive', core: '属于自己的草稿不该有被围观的压力。', coreEn: 'Private drafts should never feel like they are performing for an audience.', x: -0.58, y: 0.62, m: 5, d: 22, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-pm-4', name: '本地优先的私人思维抽屉', en: 'Local-first personal archive', core: '属于自己的草稿不该有被围观的压力。', coreEn: 'Private drafts should never feel like they are performing for an audience.', x: -0.58, y: 0.62, m: 4, d: 22, turns: 3, nodes: 3, branches: 1 },
           { id: 'd-pm-5', name: '用微交互代替弹窗提示', en: 'Micro-interactions over modal alerts', core: '好的反馈像光晕轻轻亮一下，而不是打断你。', coreEn: 'Good feedback glows softly instead of interrupting your flow.', x: -0.45, y: 0.69, m: 7, d: 6, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-pm-6', name: '为未完成的念头保留第二次生命', en: 'Giving unfinished thoughts a second life', core: '三个月前的一句随口记录，换个季节突然就懂了。', coreEn: 'A casual line from three months ago suddenly clicks in another season.', x: -0.52, y: 0.83, m: 9, d: 17, turns: 5, nodes: 4, branches: 3 },
-          { id: 'd-pm-7', name: '慢发布仪式：只分享沉淀过的内容', en: 'Slow publishing ritual', core: '把表达和即时反馈解绑，创作会诚实得多。', coreEn: 'Uncoupling expression from instant metrics makes work far more honest.', x: -0.33, y: 0.77, m: 11, d: 3, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pm-7', name: '慢发布仪式：只分享沉淀过的内容', en: 'Slow publishing ritual', core: '把表达和即时反馈解绑，创作会诚实得多。', coreEn: 'Uncoupling expression from instant metrics makes work far more honest.', x: -0.33, y: 0.77, m: 10, d: 3, turns: 2, nodes: 2, branches: 1 },
           { id: 'd-pm-8', name: '手绘草图与代码的混合工作台', en: 'A hybrid bench for ink sketches and code', core: '让不精准的笔触和精准的逻辑留在同一张桌子上。', coreEn: 'Keeping loose ink strokes and crisp logic on the same desk.', x: -0.81, y: 0.66, m: 6, d: 12, turns: 3, nodes: 3, branches: 2 },
           { id: 'd-pm-9', name: '可触摸的物理旋钮界面', en: 'Tactile hardware dials for digital focus', core: '拧动阻尼旋钮切换专注模式，比点菜单有仪式感得多。', coreEn: 'Turning a weighted dial to shift focus feels far more grounded than menus.', x: -0.68, y: 0.78, m: 10, d: 28, turns: 4, nodes: 3, branches: 2 }
         ]
@@ -736,14 +736,14 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         name: 'Public Building',
         color: '#ff9440',
         stars: [
-          { id: 'd-pb-1', name: '高密度城市里的小型创作者客厅', en: 'Small creative salons in dense cities', core: '不需要宏大叙事，只要八个人围着一张桌子展示半成品。', coreEn: 'No grand manifestos — just eight people around a table sharing half-built things.', x: 0.62, y: 0.70, m: 2, d: 11, turns: 7, nodes: 6, branches: 3, supernova: true },
+          { id: 'd-pb-1', name: '高密度城市里的小型创作者客厅', en: 'Small creative salons in dense cities', core: '不需要宏大叙事，只要八个人围着一张桌子展示半成品。', coreEn: 'No grand manifestos — just eight people around a table sharing half-built things.', x: 0.62, y: 0.70, m: 3, d: 11, turns: 7, nodes: 6, branches: 3, supernova: true },
           { id: 'd-pb-2', name: '用粗糙原型代替精修方案去对话', en: 'Public prototypes over polished decks', core: '早一点把真实可点的东西放到桌上，反馈才不是客套。', coreEn: 'Putting something clickable on the table early replaces polite praise with real signal.', x: 0.81, y: 0.57, m: 3, d: 25, turns: 5, nodes: 5, branches: 2 },
-          { id: 'd-pb-3', name: '社区修理图书馆与工具漂流', en: 'Neighborhood repair library', core: '借一把电钻往往比社交媒体更容易认识邻居。', coreEn: 'Borrowing a drill introduces you to your street faster than any app.', x: 0.50, y: 0.48, m: 5, d: 14, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-pb-3', name: '社区修理图书馆与工具漂流', en: 'Neighborhood repair library', core: '借一把电钻往往比社交媒体更容易认识邻居。', coreEn: 'Borrowing a drill introduces you to your street faster than any app.', x: 0.50, y: 0.48, m: 4, d: 14, turns: 3, nodes: 3, branches: 2 },
           { id: 'd-pb-4', name: '给古怪副业的微型资助计划', en: 'Micro-grants for weird side projects', core: '很多好东西死在没人认真说一句“这个值得试试”。', coreEn: 'Too many strange, wonderful ideas die for lack of one sincere "try it."', x: 0.72, y: 0.84, m: 6, d: 28, turns: 4, nodes: 4, branches: 2 },
-          { id: 'd-pb-5', name: '陌生人之间的主题明信片交换', en: 'Letters between strangers', core: '慢一点的书信反而能让人卸下防御。', coreEn: 'Slow mail lets strangers drop their guard.', x: 0.90, y: 0.36, m: 8, d: 19, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pb-5', name: '陌生人之间的主题明信片交换', en: 'Letters between strangers', core: '慢一点的书信反而能让人卸下防御。', coreEn: 'Slow mail lets strangers drop their guard.', x: 0.90, y: 0.36, m: 9, d: 19, turns: 2, nodes: 2, branches: 1 },
           { id: 'd-pb-6', name: '城市第三空间里的共同专注夜', en: 'Civic third places for quiet co-working', core: '各自做自己的事，但共享同一盏灯的温暖。', coreEn: 'Working separately while sharing the warmth of the same lamp.', x: 0.59, y: 0.25, m: 10, d: 9, turns: 4, nodes: 4, branches: 2 },
-          { id: 'd-pb-7', name: '开放工作室之夜：只展示失败版本', en: 'Open studio night for work-in-progress', core: '把弯路摆出来，大家才会真正开始交流方法。', coreEn: 'Showing the detours is what finally turns a showcase into a conversation.', x: 0.42, y: 0.64, m: 11, d: 24, turns: 3, nodes: 3, branches: 1 },
-          { id: 'd-pb-8', name: '让城市路牌多一点人情味', en: 'Readable, humane city signage', core: '指引方向的同时，也可以告诉你往前走五分钟有片树荫。', coreEn: 'Wayfinding that also mentions the shade trees five minutes ahead.', x: 0.76, y: 0.14, m: 12, d: 4, turns: 2, nodes: 2, branches: 1 },
+          { id: 'd-pb-7', name: '开放工作室之夜：只展示失败版本', en: 'Open studio night for work-in-progress', core: '把弯路摆出来，大家才会真正开始交流方法。', coreEn: 'Showing the detours is what finally turns a showcase into a conversation.', x: 0.42, y: 0.64, m: 10, d: 24, turns: 3, nodes: 3, branches: 1 },
+          { id: 'd-pb-8', name: '让城市路牌多一点人情味', en: 'Readable, humane city signage', core: '指引方向的同时，也可以告诉你往前走五分钟有片树荫。', coreEn: 'Wayfinding that also mentions the shade trees five minutes ahead.', x: 0.76, y: 0.14, m: 11, d: 4, turns: 2, nodes: 2, branches: 1 },
           { id: 'd-pb-9', name: '共享食谱墙与街区晚饭局', en: 'Shared recipe wall for block dinners', core: '用一道家常菜把一栋楼里互不相识的人连起来。', coreEn: 'One home-cooked dish linking an entire apartment building.', x: 0.87, y: 0.71, m: 7, d: 15, turns: 3, nodes: 3, branches: 1 },
           { id: 'd-pb-10', name: '公共空间的雨天借伞与留言本', en: 'Rainy-day umbrella exchange & guestbook', core: '每把伞柄上挂一张小卡，记录它去过的街区。', coreEn: 'Every shared umbrella carries a tiny tag logging the neighborhoods it crossed.', x: 0.71, y: 0.40, m: 9, d: 8, turns: 4, nodes: 3, branches: 2 }
         ]
@@ -757,10 +757,10 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           { id: 'd-ir-2', name: '把无聊当成直觉发芽的信号', en: 'Noticing boredom as a signal', core: '每一次急着刷手机，其实都在打断一个快成形的念头。', coreEn: 'Every reflex to check a feed interrupts a half-formed intuition.', x: -0.62, y: -0.42, m: 3, d: 9, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-ir-3', name: '不戴耳机的傍晚散步', en: 'Evening walks without headphones', core: '把声音还给街道后，脑子里的杂音反而安静下来。', coreEn: 'Giving sound back to the street quiets the static inside.', x: -0.40, y: -0.66, m: 4, d: 27, turns: 3, nodes: 3, branches: 1 },
           { id: 'd-ir-4', name: '睡眠是最安静的语义聚类', en: 'Sleep as quiet synthesis', core: '白天想不通的结，醒来时常常自己松开了。', coreEn: 'Knots that resist all afternoon often untangle themselves overnight.', x: -0.56, y: -0.71, m: 6, d: 15, turns: 5, nodes: 4, branches: 2 },
-          { id: 'd-ir-5', name: '给微妙的情绪起准确的名字', en: 'Naming subtle moods', core: '一旦说清那种失落不是焦虑而是倦意，它就不那么重了。', coreEn: 'Realizing a heaviness is fatigue rather than dread makes it lighter immediately.', x: -0.71, y: -0.58, m: 8, d: 7, turns: 3, nodes: 3, branches: 2 },
-          { id: 'd-ir-6', name: '倾听拖延背后的阻力', en: 'Listening to resistance', core: '不想动手往往不是懒，是方向还没对齐内心。', coreEn: 'Procrastination is rarely laziness — usually a compass slightly off true north.', x: -0.44, y: -0.38, m: 10, d: 21, turns: 4, nodes: 3, branches: 2 },
+          { id: 'd-ir-5', name: '给微妙的情绪起准确的名字', en: 'Naming subtle moods', core: '一旦说清那种失落不是焦虑而是倦意，它就不那么重了。', coreEn: 'Realizing a heaviness is fatigue rather than dread makes it lighter immediately.', x: -0.71, y: -0.58, m: 7, d: 7, turns: 3, nodes: 3, branches: 2 },
+          { id: 'd-ir-6', name: '倾听拖延背后的阻力', en: 'Listening to resistance', core: '不想动手往往不是懒，是方向还没对齐内心。', coreEn: 'Procrastination is rarely laziness — usually a compass slightly off true north.', x: -0.44, y: -0.38, m: 9, d: 21, turns: 4, nodes: 3, branches: 2 },
           { id: 'd-ir-7', name: '为什么旧日记读起来像陌生人写的', en: 'Why old notebooks read like another self', core: '人是在不知不觉间换过好几轮坐标的。', coreEn: 'We silently trade coordinates several times without noticing.', x: -0.31, y: -0.52, m: 12, d: 2, turns: 2, nodes: 2, branches: 1 },
-          { id: 'd-ir-8', name: '独处时的时间膨胀感', en: 'How solitude stretches an afternoon', core: '不被切碎的两小时，能装下比一整周还多的余韵。', coreEn: 'Two unbroken hours can hold more resonance than a fragmented week.', x: -0.66, y: -0.78, m: 5, d: 19, turns: 3, nodes: 2, branches: 1 }
+          { id: 'd-ir-8', name: '独处时的时间膨胀感', en: 'How solitude stretches an afternoon', core: '不被切碎的两小时，能装下比一整周还多的余韵。', coreEn: 'Two unbroken hours can hold more resonance than a fragmented week.', x: -0.66, y: -0.78, m: 4, d: 19, turns: 3, nodes: 2, branches: 1 }
         ]
       },
       {
@@ -771,7 +771,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
           { id: 'd-ww-1', name: '咖啡馆如何塑造独处时的安全感', en: 'How cafés shape solitary focus', core: '恰到好处的背景白噪音和边界感，让人既不孤单也不被打扰。', coreEn: 'Just enough ambient murmur to feel accompanied without being interrupted.', x: 0.08, y: -0.36, m: 2, d: 28, turns: 5, nodes: 5, branches: 2, supernova: true },
           { id: 'd-ww-2', name: '旧书店为什么总让人走得更慢', en: 'Why old bookstores feel slower', core: '没有算法推荐的架子，反而给了偶遇留出余地。', coreEn: 'Shelves without recommendation feeds leave room for serendipity.', x: 0.24, y: -0.50, m: 4, d: 16, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-ww-3', name: '路灯色温与夜晚街道的情绪', en: 'Streetlight color and night mood', core: '暖黄钠灯换成冷白 LED 后，整条街的叙事都变了。', coreEn: 'Swapping warm sodium lamps for cold LEDs rewrites a street’s entire mood.', x: 0.19, y: -0.71, m: 6, d: 4, turns: 3, nodes: 3, branches: 1 },
-          { id: 'd-ww-4', name: '邀请人多坐五分钟的城市长椅', en: 'Urban benches that invite staying', core: '朝向树荫而不是马路的长椅，会悄悄改变一条街的停留时间。', coreEn: 'Benches facing trees instead of traffic quietly lengthen how long people linger.', x: 0.37, y: -0.81, m: 8, d: 29, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ww-4', name: '邀请人多坐五分钟的城市长椅', en: 'Urban benches that invite staying', core: '朝向树荫而不是马路的长椅，会悄悄改变一条街的停留时间。', coreEn: 'Benches facing trees instead of traffic quietly lengthen how long people linger.', x: 0.37, y: -0.81, m: 9, d: 29, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-ww-5', name: '不同季节里早高峰地铁的节奏', en: 'Subway rhythms across seasons', core: '冬天的大衣和夏天的日光，让同一节车厢有不同的呼吸。', coreEn: 'Winter coats and summer glare give the exact same train car a different breath.', x: 0.54, y: -0.76, m: 9, d: 28, turns: 2, nodes: 2, branches: 1 },
           { id: 'd-ww-6', name: '候车室里的等待建筑学', en: 'Architecture of waiting rooms', core: '好的等待空间不催你，而是允许你暂时悬停。', coreEn: 'A generous waiting room does not rush you; it lets you hover.', x: 0.70, y: -0.85, m: 11, d: 14, turns: 3, nodes: 3, branches: 1 },
           { id: 'd-ww-7', name: '菜市场早晨六点的声景地图', en: 'Soundscape of a wet market at 6am', core: '冰块、塑料袋和讨价还价组成城市最真实的节拍器。', coreEn: 'Crushed ice, rustling bags, and banter form the city’s truest metronome.', x: 0.42, y: -0.62, m: 3, d: 21, turns: 3, nodes: 3, branches: 2 },
@@ -784,11 +784,11 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         color: '#d9c39e',
         stars: [
           { id: 'd-tc-1', name: '从观察滑向动手的那一瞬间', en: 'When observation turns into making', core: '当你开始嫌弃现状多了一点点不甘心，作品就已经开始了。', coreEn: 'The work begins the exact second quiet noticing tips into restless care.', x: -0.18, y: 0.16, m: 3, d: 18, turns: 6, nodes: 5, branches: 3 },
-          { id: 'd-tc-2', name: '品味与手艺之间的时间差', en: 'The gap between taste and craft', core: '焦虑往往来自眼睛已经走远，手还在路上。', coreEn: 'Frustration is usually your eye arriving ahead of your hands.', x: -0.27, y: 0.02, m: 5, d: 7, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-tc-2', name: '品味与手艺之间的时间差', en: 'The gap between taste and craft', core: '焦虑往往来自眼睛已经走远，手还在路上。', coreEn: 'Frustration is usually your eye arriving ahead of your hands.', x: -0.27, y: 0.02, m: 4, d: 7, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-tc-3', name: '同时握住两个相反的隐喻', en: 'Holding two opposing metaphors', core: '既要像档案馆一样克制，又要像宇宙一样有惊奇感。', coreEn: 'Restrained like an archive, yet capable of cosmic wonder.', x: 0.04, y: 0.06, m: 7, d: 23, turns: 5, nodes: 5, branches: 2, supernova: true },
           { id: 'd-tc-4', name: '把碎片攒成一条可回望的线索', en: 'Turning fragments into a body of work', core: '单看都是碎屑，连起来才发现原来自己一整年都在问同一个问题。', coreEn: 'Alone they look like crumbs; connected, they reveal one question asked all year.', x: -0.11, y: -0.09, m: 9, d: 6, turns: 4, nodes: 3, branches: 2 },
-          { id: 'd-tc-5', name: '哪些东西值得永远保持私密', en: 'What deserves to stay private', core: '不是每个好想法都要变成公开内容。', coreEn: 'Not every meaningful thought needs to become public output.', x: -0.05, y: 0.25, m: 11, d: 18, turns: 3, nodes: 2, branches: 1 },
-          { id: 'd-tc-6', name: '删掉一半元素之后留下的骨架', en: 'The skeleton left after cutting half', core: '真正站得住的设计，往往是在做减法时才显形。', coreEn: 'What truly belongs only appears after you remove half the room.', x: 0.13, y: -0.07, m: 8, d: 12, turns: 4, nodes: 4, branches: 2 }
+          { id: 'd-tc-5', name: '哪些东西值得永远保持私密', en: 'What deserves to stay private', core: '不是每个好想法都要变成公开内容。', coreEn: 'Not every meaningful thought needs to become public output.', x: -0.05, y: 0.25, m: 10, d: 18, turns: 3, nodes: 2, branches: 1 },
+          { id: 'd-tc-6', name: '删掉一半元素之后留下的骨架', en: 'The skeleton left after cutting half', core: '真正站得住的设计，往往是在做减法时才显形。', coreEn: 'What truly belongs only appears after you remove half the room.', x: 0.13, y: -0.07, m: 7, d: 12, turns: 4, nodes: 4, branches: 2 }
         ]
       },
       {
@@ -808,10 +808,10 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         name: 'Play & Speculation',
         color: '#e58f7c',
         stars: [
-          { id: 'd-ps-1', name: '没有胜负条件的散步微游戏', en: 'A walking micro-game with no win state', core: '规则只是“找到三个被植物吞掉的栏杆”，游戏就成立了。', coreEn: 'One rule — find three fences reclaimed by ivy — turns a block into play.', x: 0.34, y: 0.24, m: 1, d: 19, turns: 5, nodes: 5, branches: 3, supernova: true },
-          { id: 'd-ps-2', name: '虚构一座只存在于雨天的地铁站', en: 'A fictional subway station open only in rain', core: '用地图学和时刻表去写短篇小说。', coreEn: 'Writing short fiction through transit maps and timetables.', x: 0.45, y: 0.08, m: 3, d: 12, turns: 4, nodes: 4, branches: 2 },
+          { id: 'd-ps-1', name: '没有胜负条件的散步微游戏', en: 'A walking micro-game with no win state', core: '规则只是“找到三个被植物吞掉的栏杆”，游戏就成立了。', coreEn: 'One rule — find three fences reclaimed by ivy — turns a block into play.', x: 0.34, y: 0.24, m: 3, d: 19, turns: 5, nodes: 5, branches: 3, supernova: true },
+          { id: 'd-ps-2', name: '虚构一座只存在于雨天的地铁站', en: 'A fictional subway station open only in rain', core: '用地图学和时刻表去写短篇小说。', coreEn: 'Writing short fiction through transit maps and timetables.', x: 0.45, y: 0.08, m: 4, d: 12, turns: 4, nodes: 4, branches: 2 },
           { id: 'd-ps-3', name: '口袋大小的凸版印刷独立小志', en: 'Pocket-sized letterpress zines', core: '八页纸的限制反而逼出最锋利的表达。', coreEn: 'Eight folded pages force sharper ideas than an infinite canvas.', x: 0.25, y: 0.09, m: 6, d: 21, turns: 3, nodes: 3, branches: 2 },
-          { id: 'd-ps-4', name: '用旧钟表零件做微型桌面机械玩具', en: 'Tiny kinetic desk toys from watch parts', core: '不解决任何效率问题，只负责在发呆时轻轻摆动。', coreEn: 'Solves zero productivity problems; simply rocks gently while you think.', x: 0.48, y: -0.08, m: 8, d: 3, turns: 3, nodes: 2, branches: 1 },
+          { id: 'd-ps-4', name: '用旧钟表零件做微型桌面机械玩具', en: 'Tiny kinetic desk toys from watch parts', core: '不解决任何效率问题，只负责在发呆时轻轻摆动。', coreEn: 'Solves zero productivity problems; simply rocks gently while you think.', x: 0.48, y: -0.08, m: 7, d: 3, turns: 3, nodes: 2, branches: 1 },
           { id: 'd-ps-5', name: '如果每个浏览器标签页都会慢慢褪色', en: 'What if browser tabs gently faded with age', core: '让数字世界也拥有纸张发黄的自然代谢。', coreEn: 'Giving digital clutter the natural patina of yellowing paper.', x: 0.35, y: -0.05, m: 12, d: 11, turns: 4, nodes: 4, branches: 2 }
         ]
       },
@@ -852,7 +852,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
             branches: Array.from({ length: star.branches || 1 }, (_, i) => `branch-${i}`)
           },
           nodes: Array.from({ length: star.nodes || 2 }, (_, i) => ({ id: `${star.id}-n${i}`, text: '' })),
-          messages: Array.from({ length: (star.turns || 2) * 2 }, (_, i) => ({ role: i % 2 === 0 ? 'user' : 'assistant', content: '' }))
+          chatHistory: Array.from({ length: (star.turns || 2) * 2 }, (_, i) => ({ role: i % 2 === 0 ? 'user' : 'assistant', content: 'x' }))
         };
         const pt = { id: star.id, idea, x: star.x, y: star.y, layoutX: star.x, layoutY: star.y };
         allPoints.push(pt);
@@ -932,8 +932,9 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     btn.textContent = '✦';
   }
 
-  function setDemo(enabled) {
+  function setDemo(enabled, options = {}) {
     atlasDemoActive = Boolean(enabled);
+    if (!options.silent) window.DrawerWorldWindow?.setDemo?.(atlasDemoActive, { silent: true });
     if (atlasDemoActive) {
       if (atlasGuideTimer) clearTimeout(atlasGuideTimer);
       atlasGuideTimer = null;
@@ -1081,6 +1082,14 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
       filter.append('feGaussianBlur').attr('in', 'warped').attr('stdDeviation', blur);
     };
     data.clusters.forEach((cluster, idx) => addCloudFilter(`atlasCloud-${idx}`, 3 + idx * 7, '0.02', 34, 6));
+    [['atlasAuraBlur', 7], ['atlasAuraBlurSoft', 3]].forEach(([id, deviation]) => {
+      defs.append('filter')
+        .attr('id', id)
+        .attr('x', '-150%').attr('y', '-150%')
+        .attr('width', '400%').attr('height', '400%')
+        .append('feGaussianBlur')
+        .attr('stdDeviation', deviation);
+    });
     const softBlur = defs.append('filter').attr('id', 'atlasSoftBlur').attr('x', '-100%').attr('y', '-100%').attr('width', '300%').attr('height', '300%');
     softBlur.append('feGaussianBlur').attr('stdDeviation', 1.8);
 
@@ -1558,38 +1567,47 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         const col = starColor(pt);
         const isAnchor = pt.id === anchorStarId || pt.idea.type === 'supernova';
 
+        const isMain = pt.id === anchorStarId && cluster.isConstellation;
         if (depth >= 0.35 || isAnchor) {
-          const halo = flareLayer.append('circle')
+          flareLayer.append('circle')
             .attr('cx', px).attr('cy', py)
-            .attr('r', r + (isAnchor ? 6.5 : 4))
+            .attr('r', r + (isAnchor ? 6 : 4))
             .attr('fill', col)
-            .attr('fill-opacity', isAnchor ? 0.14 : 0.085);
-          if (!data.conceptPreview) {
-            const phase = stableUnit(`${pt.id}:breathe`);
-            halo.attr('class', 'atlas-flare-breathe')
-              .style('animation-duration', `${(4.8 + phase * 3.2).toFixed(2)}s`)
-              .style('animation-delay', `${(-phase * 5).toFixed(2)}s`);
-          }
+            .attr('fill-opacity', isAnchor ? 0.12 : 0.07);
+        }
+        if (isMain && !data.conceptPreview) {
+          const phase = stableUnit(`${pt.id}:breathe`);
+          const aura = flareLayer.append('g')
+            .attr('class', 'atlas-aura-breathe')
+            .style('animation-duration', `${(6.5 + phase * 3).toFixed(2)}s`)
+            .style('animation-delay', `${(-phase * 6).toFixed(2)}s`);
+          aura.append('circle')
+            .attr('cx', px).attr('cy', py)
+            .attr('r', r + 16)
+            .attr('fill', cluster.color)
+            .attr('fill-opacity', 0.16)
+            .attr('filter', 'url(#atlasAuraBlur)');
+          aura.append('circle')
+            .attr('cx', px).attr('cy', py)
+            .attr('r', r + 7)
+            .attr('fill', d3.interpolateRgb(cluster.color, '#fff4e2')(0.35))
+            .attr('fill-opacity', 0.2)
+            .attr('filter', 'url(#atlasAuraBlurSoft)');
         }
         if (isAnchor && !data.conceptPreview) {
-          const arm = r + 7.5;
-          const phase = stableUnit(`${pt.id}:flare`);
-          const anchorGroup = flareLayer.append('g')
-            .attr('class', 'atlas-flare-breathe')
-            .style('animation-duration', `${(5.2 + phase * 2.6).toFixed(2)}s`)
-            .style('animation-delay', `${(-phase * 4.5).toFixed(2)}s`);
-          anchorGroup.append('circle')
+          const arm = r + 8;
+          flareLayer.append('circle')
             .attr('cx', px).attr('cy', py)
             .attr('r', r + 4.2)
             .attr('fill', 'none')
             .attr('stroke', col)
-            .attr('stroke-opacity', 0.34)
-            .attr('stroke-width', 0.65);
-          anchorGroup.append('path')
+            .attr('stroke-opacity', 0.3)
+            .attr('stroke-width', 0.6);
+          flareLayer.append('path')
             .attr('d', `M${px - arm},${py} L${px + arm},${py} M${px},${py - arm} L${px},${py + arm}`)
-            .attr('stroke', '#f7f3eb')
-            .attr('stroke-opacity', 0.48)
-            .attr('stroke-width', 0.65)
+            .attr('stroke', d3.interpolateRgb(col, '#fff7ea')(0.5))
+            .attr('stroke-opacity', 0.42)
+            .attr('stroke-width', 0.6)
             .attr('stroke-linecap', 'round');
         }
       });
@@ -1598,13 +1616,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .selectAll('circle')
         .data(cluster.layoutPoints)
         .join('circle')
-        .attr('class', point => {
-          const d = ideaDepthRatio(point.idea);
-          const breathe = !data.conceptPreview && (d >= 0.42 || point.idea.type === 'supernova' || stableUnit(`${point.id}:pulse`) > 0.68);
-          return `atlas-star depth-${Math.round(d * 4)}${breathe ? ' atlas-star-breathe' : ''}`;
-        })
-        .style('animation-duration', point => `${(4.4 + stableUnit(`${point.id}:dur`) * 3.4).toFixed(2)}s`)
-        .style('animation-delay', point => `${(-stableUnit(`${point.id}:del`) * 5).toFixed(2)}s`)
+        .attr('class', point => `atlas-star depth-${Math.round(ideaDepthRatio(point.idea) * 4)}`)
         .attr('cx', point => x(point.layoutX))
         .attr('cy', point => y(point.layoutY))
         .attr('r', starRadius)
@@ -1739,7 +1751,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         const mx = ribbonStart + (mIdx / 11) * ribbonWidth;
         const count = monthCounts[mIdx];
         const intensity = count / maxMonthCount;
-        const tickH = count > 0 ? 4 + intensity * 7 : 2.5;
+        const tickH = count > 0 ? 3 + Math.pow(intensity, 1.35) * 16 : 2;
         ribbon.append('line')
           .attr('x1', mx).attr('x2', mx)
           .attr('y1', ribbonY - tickH)

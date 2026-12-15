@@ -325,6 +325,12 @@
     letter() {
       chime(SCALE[4], { gain: 0.036, decay: 2.6 });
       chime(SCALE[6], { at: 0.16, gain: 0.03, decay: 3 });
+    },
+    // clicking a star or lighthouse in World Window: a clear, airy crystalline harmonic
+    selectStar() {
+      const root = pickNote([2, 5]);
+      chime(root, { gain: 0.028, decay: 3.1, brightness: 0.45, wet: 1.25, dry: 0.45 });
+      chime(root * 1.5, { at: 0.075, gain: 0.017, decay: 3.6, brightness: 0.35, wet: 1.4, dry: 0.3 });
     }
   };
 

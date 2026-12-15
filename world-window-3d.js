@@ -1282,6 +1282,7 @@ function initGalaxyEngine() {
   }
 
   function focusOn(it) {
+    window.DrawerSound?.play('selectStar');
     if (!it?.world) return;
     const right = new THREE.Vector3(Math.cos(goal.az), 0, -Math.sin(goal.az));
     goal.dist = 118;
@@ -1360,6 +1361,7 @@ function initGalaxyEngine() {
           openBtn.onclick = () => {
             if (typeof window.selectIdea === 'function' && d.rawIdea?.id != null) {
               window.selectIdea(d.rawIdea.id, { expandChat: true });
+              setTimeout(() => window.DrawerStardust?.driftFrom?.('#drawerPanel, #ideaView', { tone: 'gold' }), 140);
             }
           };
         }

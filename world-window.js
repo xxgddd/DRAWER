@@ -1293,6 +1293,136 @@
     updateCoordinate(null);
   }
 
+  function triggerStardust(anchorSelector, options = {}) {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+
+    // pre-rendered soft glow sprites, one per tint (cheap to draw hundreds of times)
+    const tints = options.tone === 'cyan'
+      ? [[236, 248, 252], [190, 236, 246], [255, 244, 226]]
+      : [[255, 246, 230], [255, 226, 186], [214, 238, 246]];
+    const sprites = tints.map(([r, g, b]) => {
+      const size = 64;
+      const sprite = document.createElement('canvas');
+      sprite.width = sprite.height = size;
+      const sctx = sprite.getContext('2d');
+      const grad = sctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      grad.addColorStop(0, `rgba(${r},${g},${b},1)`);
+      grad.addColorStop(0.08, `rgba(${r},${g},${b},0.9)`);
+      grad.addColorStop(0.22, `rgba(${r},${g},${b},0.28)`);
+      grad.addColorStop(0.5, `rgba(${r},${g},${b},0.06)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, size, size);
+      return { sprite, rgb: `${r},${g},${b}` };
+    });
+
+    const anchor = typeof anchorSelector === 'string' ? document.querySelector(anchorSelector) : anchorSelector;
+    const rect = anchor?.getBoundingClientRect?.();
+    const ok = rect && rect.width > 60 && rect.height > 60;
+    const left = ok ? Math.max(0, rect.left) : width * 0.3;
+    const right = ok ? Math.min(width, rect.right) : width * 0.75;
+    const top = ok ? Math.max(0, rect.top) : height * 0.2;
+    const bandTop = top + (ok ? Math.min(rect.height * 0.12, 90) : 40);
+    const bandBottom = top + (ok ? Math.min(rect.height * 0.55, 420) : 260);
+
+    const count = options.count || 220;
+    const motes = Array.from({ length: count }, (_, i) => {
+      const tint = sprites[Math.random() < 0.7 ? 0 : (Math.random() < 0.6 ? 1 : 2)];
+      const big = Math.random() < 0.06;
+      return {
+        tint,
+        x: left + Math.random() * (right - left),
+        y: bandTop + Math.pow(Math.random(), 0.8) * (bandBottom - bandTop),
+        vx: (Math.random() - 0.5) * 6,
+        vy: 6 + Math.random() * 18,           // slow fall
+        gravity: 4 + Math.random() * 6,
+        drag: 0.35 + Math.random() * 0.4,
+        wander: 0.6 + Math.random() * 1.4,
+        wanderAmp: 2 + Math.random() * 7,
+        phase: Math.random() * Math.PI * 2,
+        core: big ? 1 + Math.random() * 0.6 : 0.25 + Math.random() * 0.55,
+        glow: big ? 14 + Math.random() * 8 : 4 + Math.random() * 7,
+        flicker: Math.random() < 0.35 ? 9 + Math.random() * 10 : 1.5 + Math.random() * 2,
+        big,
+        delay: (i / count) * 0.9 + Math.random() * 0.35,   // staggered release
+        life: 2.6 + Math.random() * 2.2,
+        age: 0
+      };
+    });
+
+    let last = performance.now();
+    function step(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'lighter';
+      let alive = 0;
+      for (const m of motes) {
+        m.age += dt;
+        const t = m.age - m.delay;
+        if (t < 0) { alive++; continue; }
+        if (t > m.life) continue;
+        alive++;
+        // integrate: gentle fall that settles, with a soft side-to-side drift
+        m.vy += (m.gravity - m.vy * m.drag) * dt;
+        m.vx -= m.vx * m.drag * dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        const px = m.x + Math.sin(t * m.wander + m.phase) * m.wanderAmp;
+        const py = m.y;
+        const p = t / m.life;
+        const env = Math.min(1, t / 0.35) * Math.pow(1 - p, 1.8);
+        const tw = 0.55 + 0.45 * Math.sin(t * m.flicker + m.phase);
+        const alpha = env * (m.big ? 0.9 : 0.75) * tw;
+        if (alpha < 0.01) continue;
+        // diffuse halo
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.drawImage(m.tint.sprite, px - m.glow, py - m.glow, m.glow * 2, m.glow * 2);
+        // crisp pin-point core
+        ctx.globalAlpha = Math.min(1, alpha * 1.2);
+        ctx.fillStyle = `rgb(${m.tint.rgb})`;
+        ctx.beginPath();
+        ctx.arc(px, py, m.core, 0, Math.PI * 2);
+        ctx.fill();
+        // a few larger motes get hair-thin diffraction spikes
+        if (m.big) {
+          const arm = m.glow * 0.9 * (0.75 + 0.25 * tw);
+          ctx.globalAlpha = alpha * 0.5;
+          const gh = ctx.createLinearGradient(px - arm, py, px + arm, py);
+          gh.addColorStop(0, `rgba(${m.tint.rgb},0)`);
+          gh.addColorStop(0.5, `rgba(${m.tint.rgb},1)`);
+          gh.addColorStop(1, `rgba(${m.tint.rgb},0)`);
+          ctx.fillStyle = gh;
+          ctx.fillRect(px - arm, py - 0.35, arm * 2, 0.7);
+          const gv = ctx.createLinearGradient(px, py - arm, px, py + arm);
+          gv.addColorStop(0, `rgba(${m.tint.rgb},0)`);
+          gv.addColorStop(0.5, `rgba(${m.tint.rgb},1)`);
+          gv.addColorStop(1, `rgba(${m.tint.rgb},0)`);
+          ctx.fillStyle = gv;
+          ctx.fillRect(px - 0.35, py - arm, 0.7, arm * 2);
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      if (alive > 0) requestAnimationFrame(step);
+      else canvas.remove();
+    }
+    requestAnimationFrame(step);
+  }
+
+  root.DrawerStardust = { driftFrom: triggerStardust };
+
   function captureSelected() {
     if (worldGuideActive) return;
     const light = selectedLight();
@@ -1325,6 +1455,7 @@
     saveIdeas();
     renderList();
     selectIdea(idea.id, { expandChat: true });
+    setTimeout(() => triggerStardust('#drawerPanel, #ideaView', { tone: 'cyan' }), 140);
   }
 
   async function collideSelected() {
@@ -1423,6 +1554,7 @@
     saveIdeas();
     renderList();
     selectIdea(idea.id, { expandChat: true });
+    setTimeout(() => triggerStardust('#drawerPanel, #ideaView', { tone: 'cyan' }), 140);
   }
 
   function ignoreSelected() {
@@ -1480,13 +1612,14 @@
     btn.setAttribute('aria-pressed', String(worldDemoActive));
   }
 
-  function setDemo(enabled) {
+  function setDemo(enabled, options = {}) {
     worldDemoActive = Boolean(enabled);
+    if (!options.silent) window.DrawerAtlasView?.setDemo?.(worldDemoActive, { silent: true });
     selectedLightId = null;
     closeLetter();
     worldData = null;
     ensureDemoToggle();
-    render(true);
+    if (isActive()) render(true);
   }
 
   function toggleDemo() {
@@ -1609,6 +1742,8 @@
     onGalaxyReady,
     openDailyNudge,
     refreshLanguage,
+    setDemo,
+    toggleDemo,
     render,
     saveCollisionSeed,
     selectLight

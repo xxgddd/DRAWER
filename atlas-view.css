@@ -219,7 +219,8 @@
 @media (prefers-reduced-motion:reduce) {
   .atlas-dust-twinkle,
   .atlas-star-breathe,
-  .atlas-flare-breathe { animation:none; }
+  .atlas-flare-breathe,
+  .atlas-aura-breathe { animation:none; }
 }
 
 .atlas-loading {
@@ -401,3 +402,14 @@
   .atlas-heading-title { display:none; }
   .atlas-heading-meta { max-width:240px; }
 }
+
+@keyframes atlasAuraBreathe {
+  0%,100% { opacity:.45; transform:scale(.94); }
+  50% { opacity:1; transform:scale(1.06); }
+}
+.atlas-aura-breathe {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:atlasAuraBreathe 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion:reduce) { .atlas-aura-breathe { animation:none; } }
