@@ -927,9 +927,9 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
       wrap.appendChild(btn);
     }
     btn.classList.toggle('active', atlasDemoActive);
-    btn.innerHTML = atlasDemoActive
-      ? `<span>✦</span><span>${t('回到我的星图', 'BACK TO MY ATLAS')}</span>`
-      : `<span>✦</span><span>${t('模拟完整一年星图', 'SIMULATE FULL YEAR')}</span>`;
+    btn.setAttribute('aria-pressed', String(atlasDemoActive));
+    btn.setAttribute('aria-label', '✦');
+    btn.textContent = '✦';
   }
 
   function setDemo(enabled) {
@@ -1559,25 +1559,36 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         const isAnchor = pt.id === anchorStarId || pt.idea.type === 'supernova';
 
         if (depth >= 0.35 || isAnchor) {
-          flareLayer.append('circle')
+          const halo = flareLayer.append('circle')
             .attr('cx', px).attr('cy', py)
             .attr('r', r + (isAnchor ? 6.5 : 4))
             .attr('fill', col)
-            .attr('fill-opacity', isAnchor ? 0.12 : 0.075);
+            .attr('fill-opacity', isAnchor ? 0.14 : 0.085);
+          if (!data.conceptPreview) {
+            const phase = stableUnit(`${pt.id}:breathe`);
+            halo.attr('class', 'atlas-flare-breathe')
+              .style('animation-duration', `${(4.8 + phase * 3.2).toFixed(2)}s`)
+              .style('animation-delay', `${(-phase * 5).toFixed(2)}s`);
+          }
         }
         if (isAnchor && !data.conceptPreview) {
           const arm = r + 7.5;
-          flareLayer.append('circle')
+          const phase = stableUnit(`${pt.id}:flare`);
+          const anchorGroup = flareLayer.append('g')
+            .attr('class', 'atlas-flare-breathe')
+            .style('animation-duration', `${(5.2 + phase * 2.6).toFixed(2)}s`)
+            .style('animation-delay', `${(-phase * 4.5).toFixed(2)}s`);
+          anchorGroup.append('circle')
             .attr('cx', px).attr('cy', py)
             .attr('r', r + 4.2)
             .attr('fill', 'none')
             .attr('stroke', col)
-            .attr('stroke-opacity', 0.32)
+            .attr('stroke-opacity', 0.34)
             .attr('stroke-width', 0.65);
-          flareLayer.append('path')
+          anchorGroup.append('path')
             .attr('d', `M${px - arm},${py} L${px + arm},${py} M${px},${py - arm} L${px},${py + arm}`)
             .attr('stroke', '#f7f3eb')
-            .attr('stroke-opacity', 0.42)
+            .attr('stroke-opacity', 0.48)
             .attr('stroke-width', 0.65)
             .attr('stroke-linecap', 'round');
         }
@@ -1587,7 +1598,13 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         .selectAll('circle')
         .data(cluster.layoutPoints)
         .join('circle')
-        .attr('class', point => `atlas-star depth-${Math.round(ideaDepthRatio(point.idea) * 4)}`)
+        .attr('class', point => {
+          const d = ideaDepthRatio(point.idea);
+          const breathe = !data.conceptPreview && (d >= 0.42 || point.idea.type === 'supernova' || stableUnit(`${point.id}:pulse`) > 0.68);
+          return `atlas-star depth-${Math.round(d * 4)}${breathe ? ' atlas-star-breathe' : ''}`;
+        })
+        .style('animation-duration', point => `${(4.4 + stableUnit(`${point.id}:dur`) * 3.4).toFixed(2)}s`)
+        .style('animation-delay', point => `${(-stableUnit(`${point.id}:del`) * 5).toFixed(2)}s`)
         .attr('cx', point => x(point.layoutX))
         .attr('cy', point => y(point.layoutY))
         .attr('r', starRadius)

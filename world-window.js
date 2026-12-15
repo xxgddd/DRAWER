@@ -25,6 +25,7 @@
   let worldGuideActive = false;
   let worldGuidePhase = 0;
   let worldGuideTimer = null;
+  let worldDemoActive = new URLSearchParams(window.location.search).get('worldDemo') === '1';
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const label = pair => currentLanguage === 'en' ? pair[1] : pair[0];
@@ -1461,12 +1462,54 @@
     }).catch(() => {});
   }
 
+  function ensureDemoToggle() {
+    const frame = document.querySelector('#worldWindowView .world-window-frame');
+    if (!frame) return;
+    let btn = document.getElementById('worldDemoToggle');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'worldDemoToggle';
+      btn.type = 'button';
+      btn.className = 'world-demo-toggle';
+      btn.setAttribute('aria-label', '✦');
+      btn.textContent = '✦';
+      btn.addEventListener('click', () => toggleDemo());
+      frame.appendChild(btn);
+    }
+    btn.classList.toggle('active', worldDemoActive);
+    btn.setAttribute('aria-pressed', String(worldDemoActive));
+  }
+
+  function setDemo(enabled) {
+    worldDemoActive = Boolean(enabled);
+    selectedLightId = null;
+    closeLetter();
+    worldData = null;
+    ensureDemoToggle();
+    render(true);
+  }
+
+  function toggleDemo() {
+    setDemo(!worldDemoActive);
+  }
+
   async function render(force = false) {
+    ensureDemoToggle();
     document.getElementById('worldWindowDate').textContent = dateLabel();
     updateSummary();
     updateDailyNudge();
     if (!isActive()) return;
     window.DrawerWorldGalaxy3D?.activate();
+    if (worldDemoActive) {
+      worldData = buildCoverMockData();
+      setLoading('', false);
+      updateSummary(worldData);
+      updateDailyNudge(worldData);
+      document.getElementById('worldWindowEmpty').hidden = true;
+      renderSvg();
+      renderLetter(selectedLight());
+      return worldData;
+    }
     if (worldGuideActive) {
       worldData = buildConceptGuideData(worldGuidePhase || 1);
       setLoading('', false);

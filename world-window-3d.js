@@ -1554,7 +1554,10 @@ function initGalaxyEngine() {
       const clear = sunClearance(it.world);
       const depthFloor = (isHot || related) ? 0.75 : it.kind === 'idea' ? 0.55 : (COVER ? 0.6 : 0);
       const depth = Math.max(depthFloor, nearSide(it.world));
-      const alpha = wanted ? clear * depth : 0;
+      const targetAlpha = wanted ? clear * depth : 0;
+      if (it.labelAlpha == null) it.labelAlpha = targetAlpha;
+      it.labelAlpha += (targetAlpha - it.labelAlpha) * (dragging ? 0.35 : 0.16);
+      const alpha = it.labelAlpha;
       it.label.classList.toggle('show', alpha > 0.02);
       it.label.style.opacity = alpha > 0.02 ? alpha.toFixed(3) : '0';
       it.label.classList.toggle('focus', isHot || related);
@@ -1572,16 +1575,19 @@ function initGalaxyEngine() {
       const n = Math.hypot(dx, dy) || 1;
       dx /= n; dy /= n;
       const prev = it.labelDir || (it.labelDir = { x: dx, y: dy });
-      prev.x += (dx - prev.x) * 0.12; prev.y += (dy - prev.y) * 0.12;
+      const dirLerp = dragging ? 0.22 : 0.12;
+      prev.x += (dx - prev.x) * dirLerp; prev.y += (dy - prev.y) * dirLerp;
       const gap = pr + (it.kind === 'light' ? 12 : 8);
       const ax = s.x + prev.x * gap, ay = s.y + prev.y * gap;
-      const align = prev.x > 0.35 ? 'al-left' : prev.x < -0.35 ? 'al-right' : 'al-center';
-      if (it.labelAlign !== align) {
-        it.label.classList.remove('al-left', 'al-right', 'al-center');
-        it.label.classList.add(align);
-        it.labelAlign = align;
+      if (!dragging) {
+        const align = prev.x > 0.45 ? 'al-left' : prev.x < -0.45 ? 'al-right' : 'al-center';
+        if (it.labelAlign !== align) {
+          it.label.classList.remove('al-left', 'al-right', 'al-center');
+          it.label.classList.add(align);
+          it.labelAlign = align;
+        }
       }
-      it.label.style.transform = `translate(${ax}px, ${ay}px) translate(${(-50 + prev.x * 50).toFixed(1)}%, ${(-50 + prev.y * 50).toFixed(1)}%)`;
+      it.label.style.transform = `translate3d(${ax.toFixed(2)}px, ${ay.toFixed(2)}px, 0) translate(${(-50 + prev.x * 50).toFixed(1)}%, ${(-50 + prev.y * 50).toFixed(1)}%)`;
     }
     if (hovered && tooltip?.classList.contains('show')) {
       const x = Math.min(mouse.px + 22, bounds.width - 300);
@@ -1685,6 +1691,8 @@ function initGalaxyEngine() {
     mouse.sx = lerp(mouse.sx || 0, mouse.x * par, 1 - Math.exp(-dt * 2));
     mouse.sy = lerp(mouse.sy || 0, mouse.y * par, 1 - Math.exp(-dt * 2));
     applyCamera(rig.az + mouse.sx * 0.05, rig.el + mouse.sy * 0.025, rig.dist, rig.target);
+    camera.updateMatrixWorld();
+    galaxy.updateMatrixWorld();
 
     updateLabels();
     updateHud(dt);

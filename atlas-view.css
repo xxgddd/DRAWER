@@ -135,34 +135,37 @@
 
 .atlas-demo-toggle {
   position:absolute;
-  left:30px;
+  left:26px;
   bottom:22px;
   z-index:6;
+  width:26px;
+  height:26px;
   display:inline-flex;
   align-items:center;
-  gap:6px;
-  padding:5px 10px;
-  border:1px solid rgba(238,231,218,.12);
-  border-radius:999px;
-  background:rgba(12,13,17,.68);
+  justify-content:center;
+  padding:0;
+  border:1px solid rgba(238,231,218,.1);
+  border-radius:50%;
+  background:rgba(12,13,17,.48);
   backdrop-filter:blur(6px);
-  color:rgba(238,231,218,.52);
-  font:400 9px/1 'Space Mono','Noto Serif SC',monospace;
-  letter-spacing:.08em;
+  color:rgba(238,231,218,.34);
+  font-size:11px;
+  line-height:1;
   cursor:pointer;
-  transition:border-color .2s,color .2s,background .2s;
+  transition:border-color .2s,color .2s,background .2s,box-shadow .2s;
 }
 
 .atlas-demo-toggle:hover {
   border-color:rgba(244,196,134,.35);
-  color:rgba(246,245,243,.88);
-  background:rgba(22,22,28,.82);
+  color:rgba(246,245,243,.85);
+  background:rgba(22,22,28,.75);
 }
 
 .atlas-demo-toggle.active {
-  border-color:rgba(255,148,64,.42);
+  border-color:rgba(255,148,64,.45);
   color:#f4c486;
-  background:rgba(255,148,64,.1);
+  background:rgba(255,148,64,.12);
+  box-shadow:0 0 12px rgba(255,148,64,.24);
 }
 
 .atlas-terra ellipse {
@@ -189,6 +192,34 @@
 
 .atlas-dust-twinkle {
   animation:atlasTwinkle 5.8s ease-in-out infinite;
+}
+
+@keyframes atlasStarBreathe {
+  0%,100% { opacity:.68; transform:scale(.94); }
+  50% { opacity:1; transform:scale(1.1); }
+}
+
+@keyframes atlasFlareBreathe {
+  0%,100% { opacity:.42; transform:scale(.9); }
+  50% { opacity:.95; transform:scale(1.12); }
+}
+
+.atlas-star-breathe {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:atlasStarBreathe 5.4s ease-in-out infinite;
+}
+
+.atlas-flare-breathe {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:atlasFlareBreathe 6.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .atlas-dust-twinkle,
+  .atlas-star-breathe,
+  .atlas-flare-breathe { animation:none; }
 }
 
 .atlas-loading {
