@@ -25,6 +25,7 @@
   let lastSparkle = 0;
   let lastNote = -1;
   let suppressEnterUntil = 0;
+  let lastRipple = 0;
 
   /* ---------- setup ---------- */
   function buildImpulse(seconds = 4.2, decay = 3.2) {
@@ -81,8 +82,14 @@
     return enabled && ctx && ctx.state === 'running';
   }
 
-  function send(node, wetAmount = 1) {
-    node.connect(dry);
+  function send(node, wetAmount = 1, dryAmount = 1) {
+    if (dryAmount >= 1) node.connect(dry);
+    else if (dryAmount > 0) {
+      const d = ctx.createGain();
+      d.gain.value = dryAmount;
+      node.connect(d);
+      d.connect(dry);
+    }
     if (wetAmount > 0) {
       const w = ctx.createGain();
       w.gain.value = wetAmount;
@@ -93,13 +100,13 @@
 
   /* ---------- voices ---------- */
   // glassy bell: fundamental + a couple of inharmonic partials
-  function chime(freq, { at = 0, gain = 0.06, decay = 2.6, wet = 1, brightness = 1 } = {}) {
+  function chime(freq, { at = 0, gain = 0.06, decay = 2.6, wet = 1, dry: dryAmount = 1, brightness = 1 } = {}) {
     const t0 = ctx.currentTime + at;
     const out = ctx.createGain();
     out.gain.setValueAtTime(0, t0);
     out.gain.linearRampToValueAtTime(gain, t0 + 0.006);
     out.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
-    send(out, wet);
+    send(out, wet, dryAmount);
     [[1, 1], [2.76, 0.22 * brightness], [5.4, 0.08 * brightness]].forEach(([ratio, level], index) => {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
@@ -119,7 +126,7 @@
     });
   }
 
-  function airSwell({ duration = 1.6, gain = 0.05, from = 400, to = 4200 } = {}) {
+  function airSwell({ duration = 1.6, gain = 0.05, from = 400, to = 4200, type = 'bandpass', dry: dryAmount = 1 } = {}) {
     const t0 = ctx.currentTime;
     const length = Math.floor(ctx.sampleRate * (duration + 0.4));
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -128,8 +135,8 @@
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
     const band = ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.Q.value = 1.4;
+    band.type = type;
+    band.Q.value = type === 'bandpass' ? 1.4 : 0.5;
     band.frequency.setValueAtTime(from, t0);
     band.frequency.exponentialRampToValueAtTime(to, t0 + duration);
     const g = ctx.createGain();
@@ -138,7 +145,7 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration + 0.35);
     noise.connect(band);
     band.connect(g);
-    send(g, 0.9);
+    send(g, 0.9, dryAmount);
     noise.start(t0);
     noise.stop(t0 + duration + 0.4);
   }
@@ -152,61 +159,122 @@
     return SCALE[index];
   }
 
-  /* ---------- ambient pad ---------- */
+  /* ---------- ambient pad ----------
+     Far away and slowly drifting, like a planetarium sky: low-mid chord
+     voices, soft triangle/sine blend, heavily filtered and mostly reverb.
+     Chords crossfade every ~16s so no single tone ever sits still. */
+  const CHORDS = [
+    [130.81, 196.0, 293.66, 329.63],  // C  G  D  E   (Cadd9)
+    [110.0, 164.81, 246.94, 261.63],  // A  E  B  C   (Am9)
+    [87.31, 130.81, 220.0, 329.63],   // F  C  A  E   (Fmaj7)
+    [98.0, 146.83, 246.94, 293.66]    // G  D  B  D   (G)
+  ];
+
+  function chordVoices(chord, bus, fadeIn) {
+    const t0 = ctx.currentTime;
+    const group = ctx.createGain();
+    group.gain.setValueAtTime(0.0001, t0);
+    group.gain.exponentialRampToValueAtTime(1, t0 + fadeIn);
+    group.connect(bus);
+    const nodes = [];
+    chord.forEach((freq, index) => {
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) pan.pan.value = (index % 2 ? 1 : -1) * (0.25 + Math.random() * 0.45);
+      const voice = ctx.createGain();
+      voice.gain.value = [0.42, 0.34, 0.24, 0.16][index];
+      [['sine', -5], ['triangle', 6]].forEach(([type, cents], layer) => {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.detune.value = cents + (Math.random() - 0.5) * 4;
+        const g = ctx.createGain();
+        g.gain.value = layer ? 0.28 : 0.72;
+        osc.connect(g);
+        g.connect(voice);
+        osc.start(t0);
+        nodes.push(osc);
+      });
+      // each voice breathes on its own slow cycle
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 0.04 + Math.random() * 0.05;
+      const depth = ctx.createGain();
+      depth.gain.value = voice.gain.value * 0.45;
+      lfo.connect(depth);
+      depth.connect(voice.gain);
+      lfo.start(t0);
+      nodes.push(lfo);
+      if (pan) { voice.connect(pan); pan.connect(group); } else voice.connect(group);
+    });
+    return { group, nodes };
+  }
+
   function startAmbient() {
     if (ambient || !ready()) return;
     const t0 = ctx.currentTime;
     const bus = ctx.createGain();
     bus.gain.setValueAtTime(0.0001, t0);
-    bus.gain.exponentialRampToValueAtTime(0.028, t0 + 3.5);
-    send(bus, 1.2);
+    bus.gain.exponentialRampToValueAtTime(0.05, t0 + 5);
+    // dark, moving filter keeps it soft and distant
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 900;
+    filter.Q.value = 0.4;
+    const sweep = ctx.createOscillator();
+    sweep.frequency.value = 0.025;
+    const sweepDepth = ctx.createGain();
+    sweepDepth.gain.value = 320;
+    sweep.connect(sweepDepth);
+    sweepDepth.connect(filter.frequency);
+    sweep.start(t0);
+    bus.connect(filter);
+    send(filter, 1.5, 0.12);
 
-    const voices = [523.25, 783.99, 1046.5, 1567.98].map((freq, index) => {
-      const osc = ctx.createOscillator();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      osc.detune.value = (index % 2 ? 1 : -1) * 4;
-      const g = ctx.createGain();
-      g.gain.value = [0.5, 0.35, 0.28, 0.12][index];
-      // very slow breathing, each voice on its own cycle
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 0.05 + index * 0.027;
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.value = g.gain.value * 0.6;
-      lfo.connect(lfoGain);
-      lfoGain.connect(g.gain);
-      osc.connect(g);
-      g.connect(bus);
-      osc.start(t0);
-      lfo.start(t0);
-      return [osc, lfo];
-    });
+    let chordIndex = Math.floor(Math.random() * CHORDS.length);
+    let current = chordVoices(CHORDS[chordIndex], bus, 4);
+    let chordTimer = null;
+    const nextChord = () => {
+      if (!ambient) return;
+      const old = current;
+      chordIndex = (chordIndex + 1) % CHORDS.length;
+      current = chordVoices(CHORDS[chordIndex], bus, 7);
+      const now = ctx.currentTime;
+      old.group.gain.cancelScheduledValues(now);
+      old.group.gain.setValueAtTime(Math.max(old.group.gain.value, 0.0001), now);
+      old.group.gain.exponentialRampToValueAtTime(0.0001, now + 8);
+      old.nodes.forEach(node => node.stop(now + 8.2));
+      ambient.current = current;
+      chordTimer = setTimeout(nextChord, 15000 + Math.random() * 5000);
+    };
+    chordTimer = setTimeout(nextChord, 15000 + Math.random() * 5000);
 
-    // rare, faint twinkles drifting through the space
-    let timer = null;
+    // rare, faint, far-off glints
+    let twinkleTimer = null;
     const twinkle = () => {
       if (!ambient) return;
-      if (ready()) chime(pickNote([3, 7]), { gain: 0.012 + Math.random() * 0.01, decay: 3.4, brightness: 0.6 });
-      timer = setTimeout(twinkle, 5000 + Math.random() * 9000);
+      if (ready()) chime(pickNote([0, 5]), { gain: 0.006 + Math.random() * 0.006, decay: 4, brightness: 0.3, wet: 1.4, dry: 0.08 });
+      twinkleTimer = setTimeout(twinkle, 9000 + Math.random() * 12000);
     };
-    timer = setTimeout(twinkle, 2600);
+    twinkleTimer = setTimeout(twinkle, 6000);
 
-    ambient = { bus, voices, stopTwinkle: () => clearTimeout(timer) };
+    ambient = {
+      bus,
+      current,
+      extra: [sweep],
+      stopTimers: () => { clearTimeout(chordTimer); clearTimeout(twinkleTimer); }
+    };
   }
 
   function stopAmbient() {
     if (!ambient || !ctx) return;
-    const { bus, voices, stopTwinkle } = ambient;
+    const { bus, current, extra, stopTimers } = ambient;
     ambient = null;
-    stopTwinkle();
+    stopTimers();
     const t0 = ctx.currentTime;
     bus.gain.cancelScheduledValues(t0);
     bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0001), t0);
-    bus.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.8);
-    voices.forEach(([osc, lfo]) => {
-      osc.stop(t0 + 2);
-      lfo.stop(t0 + 2);
-    });
+    bus.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.4);
+    current.nodes.forEach(node => node.stop(t0 + 2.6));
+    extra.forEach(node => node.stop(t0 + 2.6));
   }
 
   function setAmbient(on) {
@@ -222,20 +290,37 @@
     },
     dive() {
       suppressEnterUntil = performance.now() + 5000;
-      airSwell({ duration: 1.5, gain: 0.045 });
-      // the sun blooming: an open fifth + octave sparkle
-      [523.25, 783.99, 1046.5, 2093].forEach((freq, index) => {
-        chime(freq, { at: 1.45 + index * 0.06, gain: index === 3 ? 0.02 : 0.04, decay: 4.2, brightness: 0.7 });
+      airSwell({ duration: 1.5, gain: 0.04, dry: 0.5 });
+    },
+    // the sun ignites and its ring of light spreads across the galaxy
+    wave() {
+      airSwell({ duration: 2.6, gain: 0.03, from: 180, to: 2400, type: 'lowpass', dry: 0.3 });
+      [261.63, 392.0, 523.25, 783.99].forEach((freq, index) => {
+        chime(freq, { at: 0.05 + index * 0.11, gain: 0.028 - index * 0.004, decay: 5.5, brightness: 0.35, wet: 1.3, dry: 0.4 });
       });
+      chime(1567.98, { at: 0.55, gain: 0.01, decay: 4.5, brightness: 0.25, wet: 1.4, dry: 0.2 });
+    },
+    // a lighthouse arrives (or a light is saved): a small ripple
+    lightArrive() {
+      const now = performance.now();
+      if (now - lastRipple < 280) return;
+      lastRipple = now;
+      chime(pickNote([3, 6]), { gain: 0.02, decay: 3.2, brightness: 0.4, wet: 1.2, dry: 0.45 });
+    },
+    // two ideas cross: two notes meet in one chord
+    collide() {
+      chime(659.25, { gain: 0.026, decay: 3.2, brightness: 0.4 });
+      chime(987.77, { at: 0.12, gain: 0.022, decay: 3.4, brightness: 0.4 });
+      chime(1318.51, { at: 0.28, gain: 0.016, decay: 4, brightness: 0.3, wet: 1.3, dry: 0.5 });
     },
     spark() {
-      chime(pickNote([2, 6]), { gain: 0.05, decay: 2.8 });
+      chime(pickNote([1, 5]), { gain: 0.04, decay: 3, brightness: 0.5, wet: 1.1, dry: 0.7 });
     },
     sparkle() {
       const now = performance.now();
       if (now - lastSparkle < 140) return;
       lastSparkle = now;
-      chime(pickNote([4, 7]) * 1.5, { gain: 0.014, decay: 0.9, wet: 0.7, brightness: 0.5 });
+      chime(pickNote([3, 6]), { gain: 0.01, decay: 1.1, wet: 0.9, dry: 0.6, brightness: 0.3 });
     },
     letter() {
       chime(SCALE[4], { gain: 0.036, decay: 2.6 });

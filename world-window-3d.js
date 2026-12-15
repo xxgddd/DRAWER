@@ -1131,6 +1131,7 @@ function initGalaxyEngine() {
       if (p >= 1) {
         const anchor = itemById[c.it.data.anchor];
         if (anchor) {
+          window.DrawerSound?.play('collide');
           spawnWave(anchor.local, '#f4c27a', 22, 2.4, 1, 0.05);
           spawnWave(anchor.local, '#7fdcf0', 14, 1.8, 0.9, 0.08);
           spawnWave(anchor.local, '#ffffff', 7, 1.1, 1, 0.15);
@@ -1449,6 +1450,7 @@ function initGalaxyEngine() {
     sun.glowMat.uniforms.uIgnite.value = easeOutCubic(clamp01((t - 2.0) / 2.2));
     if (!flags.sunWave && t > 2.6) {
       flags.sunWave = true;
+      window.DrawerSound?.play('wave');
       spawnWave(new THREE.Vector3(), '#ffd8a8', 120, 4.2, 0.65, 0.012);
       spawnWave(new THREE.Vector3(), '#ffffff', 60, 2.6, 0.5, 0.02);
     }
@@ -1498,6 +1500,7 @@ function initGalaxyEngine() {
       it.arc = easeInOutCubic(clamp01((lt - t0 - 0.6) / 1.4));
       if (!it.arrived && lt > t0) {
         it.arrived = true;
+        window.DrawerSound?.play('lightArrive');
         spawnWave(it.local, '#7fdcf0', 16, 2.2, 1, 0.05);
         spawnWave(it.local, '#ffffff', 7, 1.2, 0.9, 0.1);
       }
@@ -1771,6 +1774,7 @@ function initGalaxyEngine() {
     const it = itemById[String(id)] || selected;
     if (!it) return;
     it.kept = true;
+    window.DrawerSound?.play('lightArrive');
     spawnWave(it.local, '#f4c27a', 9, 1.6, 1, 0.08);
     spawnWave(it.local, '#ffffff', 5, 1.0, 0.8, 0.12);
     toast(window.currentLanguage === 'en' ? '✦ This light now orbits in your sky.' : '✦ 这束光已收入你的星空。');

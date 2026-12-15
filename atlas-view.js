@@ -1106,7 +1106,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     ) / 1.5;
     const dustLayer = sky.append('g').attr('class', 'atlas-bg-dust');
     const putDust = (px, py, seed, boost = 0) => {
-      if (px < 18 || py < 18 || px > width - 18 || py > height - 18) return;
+      if (!Number.isFinite(px) || !Number.isFinite(py) || px < 18 || py < 18 || px > width - 18 || py > height - 18) return;
       const rr = stableUnit(`${seed}:r`);
       const rt = stableUnit(`${seed}:t`);
       const dot = dustLayer.append('circle')
@@ -1149,8 +1149,8 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
     }
     // faint star fields gathered around every idea
     data.points.forEach(pt => {
-      const px = x(pt.layoutX);
-      const py = y(pt.layoutY);
+      const px = x(pt.layoutX ?? pt.x);
+      const py = y(pt.layoutY ?? pt.y);
       for (let i = 0; i < 7; i++) {
         const spread = 26 + stableUnit(`${pt.id}:fs-s-${i}`) * 34;
         putDust(
@@ -1322,6 +1322,7 @@ Y -1=吸收（观察、理解、感知、记住、反思），+1=产出（做、
         });
       });
       hazeSpots.forEach(spot => {
+        if (!Number.isFinite(spot.x) || !Number.isFinite(spot.y)) return;
         const jx = (stableUnit(`${spot.key}:hx`) - 0.5) * 18;
         const jy = (stableUnit(`${spot.key}:hy`) - 0.5) * 18;
         territoryLayer.append('circle')
