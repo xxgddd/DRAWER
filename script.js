@@ -2675,7 +2675,7 @@ function renderUniverse(options = {}) {
       .distance(d => denseUniverse ? Math.min(d.distance || 160, 116) : (d.distance || 160))
       .strength(d => d.relation === 'collision' ? 0.72 : 0.2 + d.strength * 0.42))
     .force('charge', d3.forceManyBody().strength(d => d.hasCard ? (denseUniverse ? -150 : -380) : -100))
-    .force('center', d3.forceCenter(w / 2, h / 2))
+    .force('center', d3.forceCenter(w / 2, h * 0.44))
     .force('x', d3.forceX(w / 2).strength(.04))
     .force('y', d3.forceY(h / 2).strength(.04))
     .force('collision', d3.forceCollide(d => (d.hasCard ? d.size : 6) + (denseUniverse ? 10 : 15)));
@@ -3299,7 +3299,7 @@ function renderGraph() {
   const core = {
     id: coreId, fullText: idea.name, keyword: idea.name,
     type: 'core', time: '', index: -1, done: false,
-    fx: w / 2, fy: h / 2
+    fx: w / 2, fy: h * 0.44
   };
   const nodes = [core, ...idea.nodes.map((n, i) => ({
     id: n.id, fullText: n.text, keyword: n.keyword || n.text.slice(0, 6),
@@ -3307,33 +3307,58 @@ function renderGraph() {
   }))];
   const contentNodes = nodes.slice(1);
   const orbit = Math.max(118, Math.min(w, h) * .29);
+  const rx = Math.max(150, Math.min(w * 0.36, 360));
+  const ry = Math.max(84, Math.min(h * 0.26, 150));
+  const branchCount = contentNodes.length >= 9 ? 4 : contentNodes.length >= 5 ? 3 : 1;
+  const branchSize = Math.ceil(contentNodes.length / branchCount);
   contentNodes.forEach((node, index) => {
-    const angle = -Math.PI / 2 + (index * Math.PI * 2 / Math.max(contentNodes.length, 1));
-    node.x = w / 2 + Math.cos(angle) * orbit;
-    node.y = h / 2 + Math.sin(angle) * orbit;
+    const branchIdx = Math.floor(index / branchSize);
+    const stepInBranch = index % branchSize;
+    const baseAngle = -Math.PI * 0.85 + (branchIdx * Math.PI * 2) / branchCount;
+    const spread = (stepInBranch - (branchSize - 1) / 2) * 0.24;
+    const tier = 0.58 + (stepInBranch / Math.max(1, branchSize - 1)) * 0.52;
+    node.x = w / 2 + Math.cos(baseAngle + spread) * rx * tier;
+    node.y = h * 0.44 + Math.sin(baseAngle + spread) * ry * tier;
   });
   core.x = w / 2;
-  core.y = h / 2;
+  core.y = h * 0.44;
 
   const links = [];
   contentNodes.forEach((n, i) => {
+    const isBranchRoot = i === 0 || (branchCount > 1 && i % branchSize === 0);
+    const parentTarget = n.parentId || (isBranchRoot ? coreId : contentNodes[i - 1].id);
     links.push({
-      source: i === 0 ? coreId : contentNodes[i - 1].id,
+      source: parentTarget,
       target: n.id,
       explicit: true,
-      label: i === 0 ? '从核心生长' : '继续生长'
+      label: parentTarget === coreId ? t('从核心生长', 'Grown from core') : t('继续生长', 'Branching')
     });
   });
+  const inferredCandidates = [];
   contentNodes.forEach((a, i) => {
     contentNodes.forEach((b, j) => {
       if (j <= i + 1) return;
       const inferred = inferRelation(a, b);
-      if (inferred) links.push({
+      if (inferred) inferredCandidates.push({
         source: a.id, target: b.id, explicit: false,
-        label: inferred.label, shared: inferred.shared
+        label: inferred.label, shared: inferred.shared,
+        weight: (inferred.shared || []).length
       });
     });
   });
+  inferredCandidates.sort((a, b) => b.weight - a.weight);
+  const inferredPerNode = new Map();
+  let inferredTotal = 0;
+  for (const cand of inferredCandidates) {
+    if (inferredTotal >= 10) break;
+    const ca = inferredPerNode.get(cand.source) || 0;
+    const cb = inferredPerNode.get(cand.target) || 0;
+    if (ca >= 2 || cb >= 2) continue;
+    inferredPerNode.set(cand.source, ca + 1);
+    inferredPerNode.set(cand.target, cb + 1);
+    inferredTotal += 1;
+    links.push(cand);
+  }
 
   const nodeMap = {};
   nodes.forEach(n => nodeMap[n.id] = n);
@@ -3476,12 +3501,12 @@ function renderGraph() {
 
   try {
     sim = d3.forceSimulation(nodes)
-      .force('link', d3.forceLink(validLinks).id(d => d.id).distance(d => d.explicit ? 112 : 150).strength(d => d.explicit ? .58 : .12))
-      .force('charge', d3.forceManyBody().strength(d => d.type === 'core' ? -420 : -230))
-      .force('center', d3.forceCenter(w / 2, h / 2))
-      .force('x', d3.forceX(w / 2).strength(.05))
-      .force('y', d3.forceY(h / 2).strength(.07))
-      .force('collision', d3.forceCollide(30))
+      .force('link', d3.forceLink(validLinks).id(d => d.id).distance(d => d.explicit ? 132 : 195).strength(d => d.explicit ? .62 : .03))
+      .force('charge', d3.forceManyBody().strength(d => d.type === 'core' ? -920 : -520))
+      .force('center', d3.forceCenter(w / 2, h * 0.44))
+      .force('x', d3.forceX(w / 2).strength(.022))
+      .force('y', d3.forceY(h * 0.44).strength(.085))
+      .force('collision', d3.forceCollide(d => d.type === 'core' ? 68 : 54).iterations(3))
       .on('tick', paintGraphLayout);
   } catch (error) {
     console.warn('Graph simulation fell back to radial layout:', error);
