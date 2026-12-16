@@ -134,3 +134,107 @@
   body .idea-view .card-column { width: 100%; }
   body .idea-view .card-column-context { display: block; }
 }
+
+/* ── Upgraded Evolution timeline & chat jump highlight ── */
+.idea-view .card-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+}
+.idea-view .card-timeline .timeline-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.idea-view .card-timeline .timeline-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 11px 13px 11px 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(238, 231, 218, 0.07);
+  background: rgba(255, 255, 255, 0.018);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.idea-view .card-timeline .timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  height: auto;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(233, 161, 55, 0.55);
+}
+.idea-view .card-timeline .timeline-item::after { display: none !important; }
+.idea-view .card-timeline .timeline-item.todo::before { background: rgba(84, 170, 184, 0.75); }
+.idea-view .card-timeline .timeline-item.seed::before { background: rgba(244, 196, 134, 0.9); }
+.idea-view .card-timeline .timeline-item.supernova::before { background: #7ec8e3; box-shadow: 0 0 8px rgba(126, 200, 227, 0.45); }
+.idea-view .card-timeline .timeline-item:hover {
+  border-color: rgba(233, 161, 55, 0.34);
+  background: rgba(233, 161, 55, 0.05);
+  transform: translateY(-1px);
+}
+.idea-view .card-timeline .timeline-item.todo:hover {
+  border-color: rgba(84, 170, 184, 0.42);
+  background: rgba(84, 170, 184, 0.06);
+}
+.timeline-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.timeline-badge {
+  font: 500 8.5px/1 'Space Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(233, 161, 55, 0.85);
+}
+.timeline-item.todo .timeline-badge { color: #7ec8e3; }
+.timeline-item.seed .timeline-badge { color: #f4c486; }
+.timeline-item .timeline-time {
+  font: 400 8.5px/1 'Space Mono', monospace;
+  color: rgba(243, 239, 231, 0.32);
+}
+.timeline-title {
+  color: #f1ece4;
+  font: 600 12.5px/1.35 'Noto Serif SC', serif;
+}
+.timeline-excerpt {
+  color: rgba(243, 239, 231, 0.5);
+  font: 400 11px/1.5 'Noto Serif SC', serif;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.timeline-jump-hint {
+  margin-top: auto;
+  padding-top: 3px;
+  font: 400 8.5px/1 'Space Mono', monospace;
+  color: rgba(244, 196, 134, 0);
+  letter-spacing: 0.08em;
+  transition: color 0.2s;
+}
+.timeline-item:hover .timeline-jump-hint { color: rgba(244, 196, 134, 0.72); }
+
+/* Chat message highlight when jumped from a Graph node or Evolution card */
+@keyframes msgJumpPulse {
+  0% { box-shadow: 0 0 0 0 rgba(244, 196, 134, 0.55); border-color: rgba(244, 196, 134, 0.78); background: rgba(244, 196, 134, 0.14); }
+  70% { box-shadow: 0 0 24px 2px rgba(244, 196, 134, 0.18); border-color: rgba(244, 196, 134, 0.42); background: rgba(244, 196, 134, 0.07); }
+  100% { box-shadow: none; }
+}
+.msg.is-jump-highlight .msg-bubble,
+.msg.is-jump-highlight {
+  animation: msgJumpPulse 2.4s ease-out;
+  border-radius: 12px;
+}

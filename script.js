@@ -3399,7 +3399,17 @@ function renderGraph() {
       .on('start', (e, d) => { if (sim && !e.active) sim.alphaTarget(.3).restart(); d.fx = d.x; d.fy = d.y; })
       .on('drag', (e, d) => { d.fx = e.x; d.fy = e.y; })
       .on('end', (e, d) => { if (sim && !e.active) sim.alphaTarget(0); if (d.type !== 'core') { d.fx = null; d.fy = null; } }))
-    .on('click', (e, d) => { e.stopPropagation(); });
+    .on('click', (e, d) => {
+      e.stopPropagation();
+      if (e.defaultPrevented) return;
+      jumpToConversationMoment({
+        keyword: d.keyword,
+        text: d.fullText,
+        index: d.index,
+        total: contentNodes.length,
+        isCore: d.type === 'core'
+      });
+    });
 
   nodeSel.each(function (d) {
     const el = d3.select(this);
@@ -3674,7 +3684,7 @@ function renderTimeline(idea) {
     const text = n.type === 'todo'
       ? (currentLanguage === 'en' ? `Action chosen: ${n.text}` : `决定了一步小行动：${n.text}`)
       : (currentLanguage === 'en' ? `Breakthrough: ${n.text}` : `思维突破：${n.text}`);
-    events.push({ time: n.id, type: n.type === 'todo' ? 'todo' : 'insight', text });
+    events.push({ time: n.id, timeLabel: n.time || '', keyword: n.keyword || '', rawText: n.text || '', type: n.type === 'todo' ? 'todo' : 'insight', text });
   });
   
   // 4. Evolutions
@@ -3690,17 +3700,68 @@ function renderTimeline(idea) {
   }
   
   tl.style.display = 'flex';
-  tl.innerHTML = `<div class="card-section-label"><span class="card-label-icon" aria-hidden="true">⌁</span>${t('演变过程', 'Evolution')}</div>` + events.map((e, index) => {
-    const dateStr = new Date(e.time).toLocaleTimeString(currentLanguage === 'en' ? 'en-US' : 'zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false });
-    const progressClass = index === events.length - 1 ? 'active' : 'done';
-    const eventLabels = currentLanguage === 'en'
-      ? { seed: 'First seed', insight: 'Breakthrough', todo: 'Action chosen', evolution: 'Direction found', supernova: 'Ideas merged' }
-      : { seed: '最初种子', insight: '想通一点', todo: '决定行动', evolution: '找到方向', supernova: '想法交汇' };
-    return `<div class="timeline-item ${e.type} ${progressClass}" title="${esc(e.text)}">
-      <div class="timeline-time">${dateStr}</div><span class="timeline-sep">—</span>
-      <div class="timeline-text">${eventLabels[e.type] || eventLabels.insight}</div>
-    </div>`;
-  }).join('');
+  const eventLabels = currentLanguage === 'en'
+    ? { seed: 'FIRST SEED', insight: 'BREAKTHROUGH', todo: 'ACTION', evolution: 'DIRECTION', supernova: 'CONVERGENCE' }
+    : { seed: '最初种子', insight: '思维突破', todo: '决定行动', evolution: '找到方向', supernova: '想法交汇' };
+  const jumpLabel = t('回到那句对话 ↗', 'Jump to moment ↗');
+  tl.innerHTML = `<div class="card-section-label"><span class="card-label-icon" aria-hidden="true">⌁</span>${t('演变过程', 'Evolution')} <span style="opacity:.42;font-weight:400;margin-left:6px">${events.length}</span></div>`
+    + `<div class="timeline-track">` + events.map((e, index) => {
+      const timeStr = e.timeLabel || (e.time > 1e11 ? new Date(e.time).toLocaleDateString(currentLanguage === 'en' ? 'en-US' : 'zh-CN', { month: 'short', day: 'numeric' }) : '');
+      const title = e.keyword || eventLabels[e.type] || eventLabels.insight;
+      const plainExcerpt = String(e.rawText || e.text || '').replace(/<[^>]+>/g, '');
+      return `<div class="timeline-item ${e.type}" data-evo-idx="${index}" role="button" tabindex="0">
+        <div class="timeline-head"><span class="timeline-badge">${eventLabels[e.type] || eventLabels.insight}</span><span class="timeline-time">${esc(timeStr)}</span></div>
+        <div class="timeline-title">${esc(title)}</div>
+        <div class="timeline-excerpt">${esc(plainExcerpt)}</div>
+        <div class="timeline-jump-hint">${jumpLabel}</div>
+      </div>`;
+    }).join('') + `</div>`;
+  tl.querySelectorAll('.timeline-item').forEach((item, idx) => {
+    const ev = events[idx];
+    if (!ev) return;
+    const trigger = () => jumpToConversationMoment({
+      keyword: ev.keyword || '',
+      text: String(ev.rawText || ev.text || '').replace(/<[^>]+>/g, ''),
+      index: idx,
+      total: events.length,
+      isCore: ev.type === 'seed'
+    });
+    item.addEventListener('click', trigger);
+    item.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); } });
+  });
+}
+
+function jumpToConversationMoment({ keyword = '', text = '', index = 0, total = 1, isCore = false } = {}) {
+  if (typeof expandDrawerIfNot === 'function') expandDrawerIfNot();
+  setTimeout(() => {
+    const list = [...document.querySelectorAll('#messages .msg')];
+    if (!list.length) return;
+    let targetEl = list[0];
+    if (!isCore) {
+      const stop = new Set(['the','and','for','that','with','this','from','into','have','your','about','just','like','what','when','more','than','only','they','them','their','been','will','would','could','should','there','here']);
+      const tokenize = str => (String(str || '').toLowerCase().match(/[a-z0-9]{3,}|[\u4e00-\u9fff]{2,}/g) || []).filter(w => !stop.has(w));
+      const kwTokens = tokenize(keyword);
+      const txtTokens = tokenize(text);
+      let bestScore = -1;
+      let bestIdx = Math.min(list.length - 1, Math.max(0, Math.round((Math.max(0, index) / Math.max(1, total - 1)) * (list.length - 1))));
+      list.forEach((el, msgIdx) => {
+        const body = (el.textContent || '').toLowerCase();
+        let score = 0;
+        kwTokens.forEach(tok => { if (body.includes(tok)) score += 4; });
+        txtTokens.forEach(tok => { if (body.includes(tok)) score += 1.2; });
+        if (score > bestScore && score >= 2) {
+          bestScore = score;
+          bestIdx = msgIdx;
+        }
+      });
+      targetEl = list[bestIdx] || list[0];
+    }
+    list.forEach(el => el.classList.remove('is-jump-highlight'));
+    targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    void targetEl.offsetWidth;
+    targetEl.classList.add('is-jump-highlight');
+    setTimeout(() => targetEl.classList.remove('is-jump-highlight'), 2500);
+  }, 160);
 }
 
 async function triggerCardEvolution(ideaId) {

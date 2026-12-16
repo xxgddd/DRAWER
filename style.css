@@ -111,6 +111,18 @@ body {
  * include the complete idea summary. Other workspace views keep their
  * viewport-bound layout and internal scrolling.
  */
+html {
+  color-scheme: dark;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 body.card-page-scroll {
   height: auto;
   min-height: 100vh;
